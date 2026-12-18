@@ -8,8 +8,8 @@ public struct Cleaner: Cleaning {
     let safety: SafetyChecking
     let runner: ProcessRunning
     let isAppRunning: @Sendable (String) -> Bool
-    /// Moves a URL to the Trash and returns where it ended up (nil if unknown).
-    let trasher: @Sendable (URL) throws -> URL?
+    /// Moves a URL to the Trash.
+    let trasher: @Sendable (URL) throws -> Void
 
     public init(
         safety: SafetyChecking = SafetyGuard(),
@@ -17,10 +17,8 @@ public struct Cleaner: Cleaning {
         isAppRunning: @escaping @Sendable (String) -> Bool = { id in
             !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty
         },
-        trasher: @escaping @Sendable (URL) throws -> URL? = { url in
-            var result: NSURL?
-            try FileManager.default.trashItem(at: url, resultingItemURL: &result)
-            return result as URL?
+        trasher: @escaping @Sendable (URL) throws -> Void = { url in
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
         }
     ) {
         self.safety = safety; self.runner = runner
@@ -33,8 +31,8 @@ public struct Cleaner: Cleaning {
         return out
     }
 
-    private func fail(_ item: ScanItem, _ msg: String, freed: Int64 = 0, trashed: [TrashedFile] = []) -> ItemOutcome {
-        ItemOutcome(ruleID: item.rule.id, success: false, bytesFreed: freed, message: msg, trashed: trashed)
+    private func fail(_ item: ScanItem, _ msg: String, freed: Int64 = 0) -> ItemOutcome {
+        ItemOutcome(ruleID: item.rule.id, success: false, bytesFreed: freed, message: msg)
     }
 
     private func cleanOne(_ item: ScanItem, dryRun: Bool, home: URL) async -> ItemOutcome {
@@ -71,14 +69,11 @@ public struct Cleaner: Cleaning {
         }
         let before = targets.reduce(Int64(0)) { $0 + Self.allocatedSize($1) }
         var errorMessage: String?
-        var trashed: [TrashedFile] = []
 
         switch rule.action {
         case .trash:
             for u in targets where Self.exists(u) {
-                do {
-                    if let dest = try trasher(u) { trashed.append(TrashedFile(original: u, trashed: dest)) }
-                } catch { errorMessage = error.localizedDescription; break }
+                do { try trasher(u) } catch { errorMessage = error.localizedDescription; break }
             }
         case .delete, .emptyTrash:
             for u in targets where Self.exists(u) {
@@ -95,8 +90,8 @@ public struct Cleaner: Cleaning {
 
         let after = targets.reduce(Int64(0)) { $0 + Self.allocatedSize($1) }
         let freed = max(0, before - after)
-        if let m = errorMessage { return fail(item, m, freed: freed, trashed: trashed) }
-        return ItemOutcome(ruleID: rule.id, success: true, bytesFreed: freed, message: nil, trashed: trashed)
+        if let m = errorMessage { return fail(item, m, freed: freed) }
+        return ItemOutcome(ruleID: rule.id, success: true, bytesFreed: freed, message: nil)
     }
 
     static func exists(_ u: URL) -> Bool {

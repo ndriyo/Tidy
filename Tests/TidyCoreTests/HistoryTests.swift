@@ -39,68 +39,19 @@ final class HistoryTests {
         #expect(l.last?.bytesFreed == 6)
     }
 
-    @Test func markRestored() {
-        let s = HistoryStore(directory: home)
-        let r = HistoryRun(bytesFreed: 1, items: [], trashed: [TrashedFile(original: home, trashed: home)])
-        s.append(r)
-        #expect(s.load()[0].canUndo)
-        s.markRestored(r.id)
-        #expect(s.load()[0].restored)
-        #expect(!s.load()[0].canUndo)
+    @Test func decodesOldFilesWithRemovedKeys() throws {
+        let json = """
+        [{"id":"E621E1F8-C36C-495A-93FC-0C247A3E6E5F","date":"2026-01-01T00:00:00Z","bytesFreed":42,
+          "items":[{"title":"x","bytes":5,"success":true}],"isDryRun":false,"restored":true,
+          "trashed":[{"original":"file:///a","trashed":"file:///b"}]}]
+        """
+        try Data(json.utf8).write(to: home.appendingPathComponent("history.json"))
+        let l = HistoryStore(directory: home).load()
+        #expect(l.count == 1 && l[0].bytesFreed == 42 && l[0].items.count == 1)
     }
 
     @Test func corruptFileLoadsEmpty() throws {
         try Data("nope".utf8).write(to: home.appendingPathComponent("history.json"))
         #expect(HistoryStore(directory: home).load().isEmpty)
-    }
-
-    // MARK: Restorer
-    @Test func restoresAndCreatesParent() {
-        let trashed = file(".Trash/x.txt")
-        let original = home.appendingPathComponent("Downloads/sub/x.txt")
-        let r = Restorer(home: home).restore([TrashedFile(original: original, trashed: trashed)])
-        #expect(r.restored.count == 1 && r.isComplete)
-        #expect(fm.fileExists(atPath: original.path))
-        #expect(!fm.fileExists(atPath: trashed.path))
-    }
-
-    @Test func refusesToOverwrite() {
-        let trashed = file(".Trash/x.txt")
-        let original = file("Downloads/x.txt")
-        let r = Restorer(home: home).restore([TrashedFile(original: original, trashed: trashed)])
-        #expect(r.failed.count == 1)
-        #expect(fm.fileExists(atPath: trashed.path))
-    }
-
-    @Test func skipsMissingFromTrash() {
-        let r = Restorer(home: home).restore([TrashedFile(original: home.appendingPathComponent("a"),
-                                                          trashed: home.appendingPathComponent(".Trash/gone"))])
-        #expect(r.restored.isEmpty && r.failed.count == 1)
-    }
-
-    @Test func refusesOutsideHomeAndDenied() {
-        let trashed = file(".Trash/x.txt")
-        let outside = URL(fileURLWithPath: "/tmp/tidy-should-not-exist-\(UUID().uuidString)")
-        let denied = home.appendingPathComponent("Library/Keychains/x.txt")
-        let r = Restorer(home: home, mover: { _, _ in Issue.record("mover must not run") })
-            .restore([TrashedFile(original: outside, trashed: trashed),
-                      TrashedFile(original: denied, trashed: trashed)])
-        #expect(r.failed.count == 2)
-        #expect(!fm.fileExists(atPath: outside.path))
-    }
-
-    @Test func refusesSourceOutsideTrash() {
-        let notTrash = file("Documents/real.txt")
-        let r = Restorer(home: home, mover: { _, _ in Issue.record("mover must not run") })
-            .restore([TrashedFile(original: home.appendingPathComponent("Downloads/real.txt"), trashed: notTrash)])
-        #expect(r.failed.count == 1)
-    }
-
-    @Test func moverErrorReported() {
-        struct Boom: Error {}
-        let trashed = file(".Trash/x.txt")
-        let r = Restorer(home: home, mover: { _, _ in throw Boom() })
-            .restore([TrashedFile(original: home.appendingPathComponent("x.txt"), trashed: trashed)])
-        #expect(r.failed.count == 1 && r.restored.isEmpty)
     }
 }

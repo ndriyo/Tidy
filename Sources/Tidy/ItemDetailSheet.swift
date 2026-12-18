@@ -21,6 +21,9 @@ struct ItemDetailSheet: View {
                 }
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).keyboardShortcut(.defaultAction)
+                    .accessibilityLabel(String(localized: "Done"))
+                    .accessibilityHint(String(localized: "Closes the details for \(item.rule.title)"))
+                    .accessibilityIdentifier("detailDoneButton")
             }
             .padding(20)
             Divider()
@@ -32,7 +35,7 @@ struct ItemDetailSheet: View {
                           item.rule.regenerates ? "arrow.triangle.2.circlepath" : "exclamationmark.circle",
                           item.rule.regenerates ? String(localized: "It is rebuilt automatically when needed.")
                           : String(localized: "Once removed, it will not be recreated by itself."))
-                    block("How it is removed", "gearshape", item.rule.action.wording)
+                    block("How it is removed", "gearshape", removalText)
                     if let q = item.rule.requiresQuit {
                         block("Quit first", "power", String(localized: "Close \(Fmt.appName(q)) before cleaning."))
                     }
@@ -46,9 +49,16 @@ struct ItemDetailSheet: View {
         .task { entries = await ItemContents.load(paths: item.resolvedPaths); loading = false }
     }
 
+    private var removalText: String {
+        item.rule.action.isPermanent
+            ? String(localized: "Removed for good. It does not go to the Trash and cannot be put back.")
+            : String(localized: "Moved to the Trash. You can put it back from the Trash in Finder.")
+    }
+
     private func block(_ title: LocalizedStringKey, _ symbol: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol).font(.title3).foregroundStyle(Theme.accent).frame(width: 26)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -82,6 +92,7 @@ private struct EntryRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: entry.url.path)).resizable().frame(width: 22, height: 22)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.name).lineLimit(1).truncationMode(.middle)
                 GeometryReader { g in
@@ -94,11 +105,13 @@ private struct EntryRow: View {
             Button { QuickLook.show(entry.url) } label: { Image(systemName: "eye") }
                 .buttonStyle(.borderless).help(String(localized: "Quick Look"))
                 .accessibilityLabel(String(localized: "Quick Look \(entry.name)"))
+                .accessibilityIdentifier("quickLook.\(entry.name)")
             Button { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) } label: {
                 Image(systemName: "magnifyingglass.circle")
             }
             .buttonStyle(.borderless).help(String(localized: "Reveal in Finder"))
             .accessibilityLabel(String(localized: "Reveal \(entry.name) in Finder"))
+            .accessibilityIdentifier("reveal.\(entry.name)")
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .contain)

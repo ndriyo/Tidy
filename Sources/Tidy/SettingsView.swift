@@ -13,11 +13,14 @@ struct SettingsView: View {
         Form {
             Section("Cleaning") {
                 Toggle("Practice mode (dry run) by default", isOn: $model.dryRunDefault)
+                    .accessibilityHint(String(localized: "A dry run shows what would be cleaned without changing anything."))
+                    .accessibilityIdentifier("dryRunDefaultToggle")
                 Text("A dry run shows what would be cleaned without changing anything.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Permissions") {
                 Button("Open Full Disk Access settings") { FullDiskAccess.openSettings() }
+                    .accessibilityHint(String(localized: "Opens System Settings"))
                 Text("Optional. Lets Tidy see folders macOS protects, like Mail and Safari data.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -29,6 +32,9 @@ struct SettingsView: View {
                 LabeledContent("License", value: "MIT, free and open source")
                 if let url = URL(string: "https://github.com/ndriyo/Tidy") {
                     Link("github.com/ndriyo/Tidy", destination: url)
+                        .tint(Theme.accent)
+                        .accessibilityLabel(String(localized: "Tidy on GitHub"))
+                        .accessibilityHint(String(localized: "Opens the project page in your browser"))
                 }
             }
         }

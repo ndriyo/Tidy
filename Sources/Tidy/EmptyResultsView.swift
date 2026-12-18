@@ -19,6 +19,8 @@ struct EmptyResultsView: View {
                 .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 360)
             Button("Back to start") { model.reset() }.buttonStyle(.tidyPrimary)
                 .keyboardShortcut(.defaultAction)
+                .accessibilityLabel(String(localized: "Back to start"))
+                .accessibilityIdentifier("backToStartButton")
             Spacer()
         }
         .frame(maxWidth: .infinity)

@@ -66,7 +66,7 @@ extension ActionKind {
     /// Plain-language description of what will happen.
     var wording: String {
         switch self {
-        case .trash: String(localized: "Moved to the Trash. You can put it back.")
+        case .trash: String(localized: "Moved to the Trash. You can put it back from Finder.")
         case .delete: String(localized: "Deleted permanently.")
         case .command(let cmd, let args):
             String(localized: "Runs the command: \(([cmd] + args).joined(separator: " "))")

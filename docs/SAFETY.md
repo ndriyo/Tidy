@@ -16,7 +16,7 @@ Rule paths are resolved and checked against the deny list after expansion, not j
 
 ## Trash-first
 
-Default action is moving to the Trash so the user can restore. Permanent `delete` is limited to regenerating caches; `emptyTrash` is only run when the user selects it.
+Default action is moving to the Trash; the user can put items back from the Trash in Finder. Tidy has no in-app Undo, because permanently deleted items (regenerating caches, an emptied Trash) can never be restored and an Undo button would over-promise. Permanent `delete` is limited to regenerating caches; `emptyTrash` is only run when the user selects it.
 
 ## Dry-run
 

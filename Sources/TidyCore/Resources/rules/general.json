@@ -105,7 +105,7 @@
       "trash": {}
     },
     "summary": "Disk images and installer packages you downloaded.",
-    "impact": "Files move to the Trash so you can put them back. You may need to download an app again to reinstall it.",
+    "impact": "Files move to the Trash, so you can put them back from Finder. You may need to download an app again to reinstall it.",
     "regenerates": false
   },
   {

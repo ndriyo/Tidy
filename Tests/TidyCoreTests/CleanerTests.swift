@@ -17,15 +17,10 @@ final class TrashRecorder: @unchecked Sendable {
     private let lock = NSLock()
     private var _urls: [URL] = []
     var urls: [URL] { lock.lock(); defer { lock.unlock() }; return _urls }
-    /// Simulates the Trash by moving into `bin` (a temp dir). Never touches the real Trash.
-    var bin: URL?
-    func trash(_ u: URL) throws -> URL? {
+    /// Simulates the Trash by deleting. Never touches the real Trash.
+    func trash(_ u: URL) throws {
         lock.lock(); _urls.append(u); lock.unlock()
-        guard let bin else { try FileManager.default.removeItem(at: u); return nil }
-        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
-        let dest = bin.appendingPathComponent(UUID().uuidString + "-" + u.lastPathComponent)
-        try FileManager.default.moveItem(at: u, to: dest)
-        return dest
+        try FileManager.default.removeItem(at: u)
     }
 }
 
@@ -62,7 +57,6 @@ final class CleanerTests {
         let out = await cleaner(rec: rec).clean([item, item2], dryRun: true, home: home)
         #expect(fm.fileExists(atPath: f.path))
         #expect(rec.urls.isEmpty)
-        #expect(out.allSatisfy { $0.trashed.isEmpty })
         #expect(out[0] == ItemOutcome(ruleID: "a", success: true, bytesFreed: 123, message: "Dry run"))
         #expect(out[1].message == "Dry run")
     }
@@ -84,26 +78,6 @@ final class CleanerTests {
         let out = await cleaner(rec: rec).clean([item], dryRun: false, home: home)
         #expect(out[0].success)
         #expect(rec.urls.count == 1)
-        #expect(out[0].trashed.isEmpty)   // trasher returned no URL
-    }
-
-    @Test func trashRecordsOriginalAndDestination() async {
-        let f = file("Library/Caches/a/x.bin")
-        let dir = f.deletingLastPathComponent()
-        let rec = TrashRecorder(); rec.bin = home.appendingPathComponent(".Trash")
-        let item = ScanItem(rule: rule("a", ["~/Library/Caches/a"], .trash), bytes: 0, resolvedPaths: [dir])
-        let out = await cleaner(rec: rec).clean([item], dryRun: false, home: home)
-        #expect(out[0].trashed.count == 1)
-        #expect(out[0].trashed[0].original == dir)
-        #expect(fm.fileExists(atPath: out[0].trashed[0].trashed.path))
-    }
-
-    @Test func deleteAndCommandRecordNothing() async {
-        let dir = file("Library/Caches/a/x.bin").deletingLastPathComponent()
-        let del = ScanItem(rule: rule("a", ["~/Library/Caches/a"], .delete), bytes: 0, resolvedPaths: [dir])
-        let cmd = ScanItem(rule: rule("c", [], .command("npm", ["x"])), bytes: 0, resolvedPaths: [])
-        let out = await cleaner().clean([del, cmd], dryRun: false, home: home)
-        #expect(out.allSatisfy { $0.trashed.isEmpty })
     }
 
     @Test func failureIsolation() async {

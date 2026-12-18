@@ -70,7 +70,10 @@ struct ReviewView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Back") { model.reset() }.buttonStyle(.borderless)
+                Button("Back") { model.reset() }.buttonStyle(.borderless).foregroundStyle(Theme.accent)
+                    .accessibilityLabel(String(localized: "Back to start"))
+                    .accessibilityHint(String(localized: "Leaves this list without changing anything"))
+                    .accessibilityIdentifier("backButton")
             }
         }
         .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 10)
@@ -84,25 +87,34 @@ struct ReviewView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Search", text: $search).textFieldStyle(.plain)
                     .accessibilityLabel(String(localized: "Search items"))
+                    .accessibilityIdentifier("searchField")
                 if !search.isEmpty {
                     Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
                         .buttonStyle(.plain).foregroundStyle(.secondary)
                         .accessibilityLabel(String(localized: "Clear search"))
+                        .accessibilityIdentifier("clearSearchButton")
                 }
             }
             .padding(.horizontal, 8).padding(.vertical, 5)
             .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
             .frame(maxWidth: 240)
             Picker("Sort", selection: $sortBySize) {
-                Text("Size").tag(true)
-                Text("Name").tag(false)
+                Text("Size").tag(true).accessibilityLabel(String(localized: "Sort by size"))
+                Text("Name").tag(false).accessibilityLabel(String(localized: "Sort by name"))
             }
             .pickerStyle(.segmented).frame(width: 130).labelsHidden()
             .accessibilityLabel(String(localized: "Sort by"))
+            .accessibilityValue(sortBySize ? String(localized: "Size") : String(localized: "Name"))
+            .accessibilityIdentifier("sortPicker")
             Spacer()
             Button("Recommended") { model.selectRecommended() }
                 .help(String(localized: "Ticks only items marked Safe"))
+                .accessibilityLabel(String(localized: "Select recommended items"))
+                .accessibilityHint(String(localized: "Selects only items marked Safe, \(Fmt.bytes(recommendedBytes)) in total"))
+                .accessibilityIdentifier("recommendedButton")
             Button("Select none") { model.selectNone() }
+                .accessibilityLabel(String(localized: "Deselect all items"))
+                .accessibilityIdentifier("selectNoneButton")
         }
         .padding(.horizontal, 20).padding(.bottom, 10)
     }
@@ -140,6 +152,7 @@ struct ReviewView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Advanced, \(list.count) items"))
                 .accessibilityHint(showAdvanced ? String(localized: "Collapse") : String(localized: "Expand"))
+                .accessibilityIdentifier("advancedToggle")
                 if showAdvanced || !search.isEmpty {
                     Label("Careful: these can lose data that can't be recreated. None are selected for you. Only continue if you know what they are.",
                           systemImage: "exclamationmark.triangle")
@@ -174,6 +187,10 @@ struct ReviewView: View {
             .disabled(none || model.phase != .review)
             .keyboardShortcut(.defaultAction)
             .help(none ? String(localized: "Select at least one item first") : "")
+            .accessibilityLabel(none ? String(localized: "Free up space")
+                                : String(localized: "Free up \(Fmt.bytes(model.selectedBytes)) from \(model.selection.count) items"))
+            .accessibilityHint(none ? String(localized: "Select at least one item first") : String(localized: "Shows a summary to review before anything happens"))
+            .accessibilityIdentifier("freeUpButton")
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
         .background(.bar)

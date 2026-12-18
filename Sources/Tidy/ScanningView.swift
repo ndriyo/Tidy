@@ -37,9 +37,12 @@ struct ScanningView: View {
                 .transition(.opacity)
             ProgressView(value: model.progress).frame(maxWidth: 320)
                 .accessibilityLabel(String(localized: "Scan progress"))
+                .accessibilityValue("\(Int(model.progress * 100))%")
             Text("\(model.items.count) places found so far").font(.callout).foregroundStyle(.secondary)
             Button("Cancel") { model.cancelScan() }
                 .controlSize(.large).keyboardShortcut(.cancelAction)
+                .accessibilityLabel(String(localized: "Cancel scan"))
+                .accessibilityIdentifier("cancelScanButton")
             Spacer()
         }
         .frame(maxWidth: .infinity)

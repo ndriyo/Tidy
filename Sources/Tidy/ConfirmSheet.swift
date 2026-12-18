@@ -23,7 +23,7 @@ struct ConfirmSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("\(items.count) items, \(Fmt.bytes(model.selectedBytes)).").fontWeight(.semibold)
                 if trashBytes > 0 {
-                    Label("Moved to the Trash: \(Fmt.bytes(trashBytes)) (you can undo).", systemImage: "arrow.uturn.backward.circle")
+                    Label("Moved to the Trash: \(Fmt.bytes(trashBytes)) (you can put these back from the Trash).", systemImage: "trash")
                 }
                 if permBytes > 0 {
                     Label("Removed for good: \(Fmt.bytes(permBytes)), mostly caches that rebuild automatically.",
@@ -49,6 +49,7 @@ struct ConfirmSheet: View {
                     Text(Fmt.bytes(item.bytes)).monospacedDigit().foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("confirm.\(item.rule.id)")
             }
             .frame(minHeight: 160)
             .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -59,9 +60,15 @@ struct ConfirmSheet: View {
                     Text("Preview only, nothing is changed.").font(.caption).foregroundStyle(.secondary)
                 }
             }
+            .accessibilityLabel(String(localized: "Dry run"))
+            .accessibilityHint(String(localized: "Preview only, nothing is changed."))
+            .accessibilityIdentifier("dryRunToggle")
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).controlSize(.large)
+                    .accessibilityLabel(String(localized: "Cancel"))
+                    .accessibilityHint(String(localized: "Closes this window without changing anything"))
+                    .accessibilityIdentifier("confirmCancelButton")
                 Button(role: dryRun ? nil : .destructive) {
                     dismiss(); model.clean(dryRun: dryRun)
                 } label: {
@@ -71,6 +78,11 @@ struct ConfirmSheet: View {
                 .buttonStyle(.plain).foregroundStyle(.white)
                 .padding(.horizontal, 20).padding(.vertical, 9)
                 .background(dryRun ? Theme.accent : Color.red, in: Capsule()).keyboardShortcut(.defaultAction)
+                .accessibilityLabel(dryRun ? String(localized: "Preview what would be cleaned")
+                                    : String(localized: "Clean \(Fmt.bytes(model.selectedBytes)), \(items.count) items"))
+                .accessibilityHint(dryRun ? String(localized: "Nothing will be changed")
+                                   : String(localized: "Moves or removes the selected items"))
+                .accessibilityIdentifier("confirmCleanButton")
             }
         }
         .padding(22).frame(width: 540, height: 560)

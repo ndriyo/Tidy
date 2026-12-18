@@ -6,7 +6,6 @@ import TidyCore
 struct HistoryView: View {
     @Environment(AppModel.self) private var model
     @Local private var runs: [HistoryRun] = []
-    @Local private var messages: [UUID: String] = [:]
     @Local private var expanded: Set<UUID> = []
 
     var body: some View {
@@ -22,7 +21,7 @@ struct HistoryView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "clock.arrow.circlepath").font(.system(size: 36)).foregroundStyle(.tertiary)
                     Text("No cleanups yet").font(.headline)
-                    Text("When you clean your Mac, a summary appears here so you can undo it later.")
+                    Text("When you clean your Mac, a summary appears here so you can look back at what was cleaned.")
                         .foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 .padding(40).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -48,19 +47,7 @@ struct HistoryView: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if run.restored {
-                    Label("Put back", systemImage: "checkmark").font(.callout).foregroundStyle(.secondary)
-                } else if run.canUndo {
-                    Button("Undo") {
-                        let r = model.undo(run: run)
-                        messages[run.id] = r.isComplete
-                            ? String(localized: "Put back \(r.restored.count) items.")
-                            : String(localized: "Some items couldn't be put back: \(r.failed.first?.reason ?? "")")
-                        runs = model.history
-                    }
-                }
             }
-            if let m = messages[run.id] { Text(m).font(.callout).foregroundStyle(.secondary) }
             Button(expanded.contains(run.id) ? "Hide details" : "\(run.items.count) items") {
                 if expanded.contains(run.id) { expanded.remove(run.id) } else { expanded.insert(run.id) }
             }

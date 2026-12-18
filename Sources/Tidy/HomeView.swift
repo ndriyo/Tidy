@@ -49,6 +49,9 @@ struct HomeView: View {
     private var hero: some View {
         HStack(spacing: 36) {
             StorageRing(disk: model.disk).frame(width: 230, height: 230)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "Storage"))
+                .accessibilityValue(String(localized: "\(Fmt.bytes(model.disk.free)) free of \(Fmt.bytes(model.disk.total))"))
             VStack(alignment: .leading, spacing: Theme.Space.m) {
                 Text(headline).font(Theme.Font.hero).foregroundStyle(low ? Theme.danger : .primary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -67,6 +70,8 @@ struct HomeView: View {
                 .keyboardShortcut(.defaultAction)
                 .background(Capsule().fill(Theme.accent.opacity(glow ? 0.0 : 0.35)).scaleEffect(glow ? 1.25 : 1).blur(radius: 6))
                 .padding(.top, Theme.Space.xs)
+                .accessibilityLabel(String(localized: "Scan my Mac"))
+                .accessibilityIdentifier("scanButton")
                 .accessibilityHint(String(localized: "Looks for files you can safely remove. Nothing is deleted yet."))
             }
             Spacer(minLength: 0)
@@ -85,14 +90,16 @@ struct HomeView: View {
     private var trustRow: some View {
         HStack(alignment: .top, spacing: Theme.Space.m) {
             trust("wifi.slash", String(localized: "Works offline"), String(localized: "Nothing ever leaves your Mac."))
-            trust("arrow.uturn.backward.circle", String(localized: "Trash first"), String(localized: "Moved to the Trash, so you can undo."))
+            trust("trash", String(localized: "Trash first"), String(localized: "Restore from the Trash in Finder."))
             trust("checklist", String(localized: "You choose"), String(localized: "Nothing goes unless you tick it."))
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func trust(_ symbol: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: Theme.Space.m) {
             Image(systemName: symbol).font(.system(size: 22, weight: .medium)).foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
                 .frame(width: 40, height: 40)
                 .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.Radius.m, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
@@ -101,8 +108,9 @@ struct HomeView: View {
             }
             Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .tidyCard()
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var lastScanLine: some View {

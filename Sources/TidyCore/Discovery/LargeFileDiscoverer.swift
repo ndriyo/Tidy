@@ -103,7 +103,7 @@ public struct LargeFileDiscoverer: Discovering {
             paths: [c.url.path],
             detectCommand: nil, action: .trash,
             summary: "\(DiscoveryUtils.byteString(c.bytes)) \(Self.kind(of: c.url)), last opened \(DiscoveryUtils.daysPhrase(days))",
-            impact: "Moves it to the Trash. You can put it back until you empty the Trash.",
+            impact: "Moves it to the Trash. You can put it back from the Trash in Finder until you empty the Trash.",
             regenerates: false)
     }
 

@@ -24,11 +24,14 @@ struct CategoryHeader: View {
                     .foregroundStyle(state == 0 ? Color.secondary : tint)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Select all in \(title)"))
+            .accessibilityLabel(String(localized: "Select all in \(title), \(selectedCount) of \(items.count) selected"))
             .accessibilityValue(state == 2 ? String(localized: "All selected")
                                 : (state == 1 ? String(localized: "Some selected") : String(localized: "None selected")))
+            .accessibilityHint(state == 2 ? String(localized: "Deselects every item in this group") : String(localized: "Selects every item in this group"))
+            .accessibilityIdentifier("categoryCheckbox.\(title)")
 
             Image(systemName: symbol).font(.title3).foregroundStyle(tint).frame(width: 24)
+                .accessibilityHidden(true)
             Text(title).font(.headline)
             Text("\(items.count)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 .padding(.horizontal, 7).padding(.vertical, 1)
@@ -44,6 +47,7 @@ struct CategoryHeader: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(expanded ? String(localized: "Collapse \(title)") : String(localized: "Expand \(title)"))
+            .accessibilityIdentifier("categoryToggle.\(title)")
         }
         .padding(.horizontal, 4).padding(.vertical, 6)
         .contentShape(Rectangle())

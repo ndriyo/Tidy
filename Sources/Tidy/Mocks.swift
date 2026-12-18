@@ -7,10 +7,6 @@ enum Mock {
         let m = AppModel(rules: MockRuleProvider(), scanner: MockScanner(), cleaner: MockCleaner(), home: home)
         // Mock mode never touches real history or the real Trash.
         m.historyStore = HistoryStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("tidy-mock-history"))
-        m.restoreHandler = { files in
-            Thread.sleep(forTimeInterval: 0.6)
-            return RestoreResult(restored: files)
-        }
         return m
     }
 }
@@ -113,12 +109,8 @@ struct MockCleaner: Cleaning {
                 out.append(ItemOutcome(ruleID: item.rule.id, success: false, bytesFreed: 0,
                                        message: "Mail is open. Quit Mail and try again."))
             } else {
-                var trashed: [TrashedFile] = []
-                if !dryRun, case .trash = item.rule.action, let p = item.resolvedPaths.first {
-                    trashed = [TrashedFile(original: p, trashed: home.appendingPathComponent(".Trash/" + p.lastPathComponent))]
-                }
-                out.append(ItemOutcome(ruleID: item.rule.id, success: true, bytesFreed: dryRun ? 0 : item.bytes,
-                                       message: dryRun ? "Dry run: nothing changed." : nil, trashed: trashed))
+                out.append(ItemOutcome(ruleID: item.rule.id, success: true, bytesFreed: item.bytes,
+                                       message: dryRun ? "Dry run: nothing changed." : nil))
             }
         }
         return out

@@ -5,7 +5,7 @@ struct RiskBadge: View {
     let risk: Risk
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: icon).font(.caption2)
+            Image(systemName: icon).font(.caption2).accessibilityHidden(true)
             Text(risk.label).font(.caption.weight(.semibold))
         }
         .padding(.horizontal, 8).padding(.vertical, 2)
@@ -35,7 +35,9 @@ struct ItemRow: View {
             Toggle(isOn: Binding(get: { selected }, set: { _ in model.toggle(item) })) { EmptyView() }
                 .toggleStyle(.checkbox).labelsHidden()
                 .accessibilityLabel(item.rule.title)
-                .accessibilityValue(Fmt.bytes(item.bytes))
+                .accessibilityValue(String(localized: "\(Fmt.bytes(item.bytes)), \(item.rule.risk.label)"))
+                .accessibilityHint(String(localized: "Choose whether to include this item"))
+                .accessibilityIdentifier("item.\(item.rule.id)")
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(item.rule.title).font(.body.weight(.semibold))
@@ -48,7 +50,9 @@ struct ItemRow: View {
             Button { showDetail = true } label: { Image(systemName: "info.circle").font(.title3) }
                 .buttonStyle(.borderless)
                 .help(String(localized: "See what's inside"))
-                .accessibilityLabel(String(localized: "More about \(item.rule.title)"))
+                .accessibilityLabel(String(localized: "Details about \(item.rule.title)"))
+                .accessibilityHint(String(localized: "Shows what is inside and what happens if you remove it"))
+                .accessibilityIdentifier("info.\(item.rule.id)")
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous)

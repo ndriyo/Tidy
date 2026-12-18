@@ -55,23 +55,14 @@ public struct ScanItem: Sendable, Identifiable, Equatable {
     }
 }
 
-/// A file moved to the Trash, remembered so the user can put it back (Undo).
-public struct TrashedFile: Sendable, Equatable, Codable {
-    public var original: URL
-    public var trashed: URL
-    public init(original: URL, trashed: URL) { self.original = original; self.trashed = trashed }
-}
-
 public struct ItemOutcome: Sendable, Equatable {
     public var ruleID: String
     public var success: Bool
     public var bytesFreed: Int64
     public var message: String?
-    public var trashed: [TrashedFile]
-    public init(ruleID: String, success: Bool, bytesFreed: Int64, message: String? = nil,
-                trashed: [TrashedFile] = []) {
+    public init(ruleID: String, success: Bool, bytesFreed: Int64, message: String? = nil) {
         self.ruleID = ruleID; self.success = success; self.bytesFreed = bytesFreed
-        self.message = message; self.trashed = trashed
+        self.message = message
     }
 }
 

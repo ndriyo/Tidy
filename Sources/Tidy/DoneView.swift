@@ -2,9 +2,7 @@ import SwiftUI
 import AppKit
 import TidyCore
 
-// Temporary local constants until Theme.swift is adopted.
 private enum DoneStyle {
-    static let accent = Color(red: 0.16, green: 0.62, blue: 0.56)
     static let card = Color(nsColor: .controlBackgroundColor)
     static let radius: CGFloat = 14
 }
@@ -26,14 +24,40 @@ struct DoneView: View {
     private var dry: Bool { model.lastRunWasDry }
     private var okCount: Int { model.outcomes.filter(\.success).count }
     private var failed: [ItemOutcome] { model.outcomes.filter { !$0.success } }
-    private var trashedTotal: Int { model.outcomes.flatMap(\.trashed).count }
-    private var canShowUndo: Bool { !dry && (trashedTotal > 0) }
+    private func rule(for o: ItemOutcome) -> Rule? { model.items.first { $0.id == o.ruleID }?.rule }
+    /// Bytes moved to the Trash (not permanently removed) in a real run.
+    private var trashedBytes: Int64 {
+        model.outcomes.filter(\.success).reduce(0) { sum, o in
+            guard let r = rule(for: o), !r.action.isPermanent else { return sum }
+            return sum + o.bytesFreed
+        }
+    }
+    private var skippedBytes: Int64 {
+        failed.reduce(Int64(0)) { sum, o in sum + (model.items.first { $0.id == o.ruleID }?.bytes ?? 0) }
+    }
+    private var mustQuitNames: [String] {
+        var names: [String] = []
+        for o in failed {
+            guard let id = rule(for: o)?.requiresQuit, (o.message ?? "").lowercased().contains("quit") else { continue }
+            let n = Fmt.appName(id)
+            if !names.contains(n) { names.append(n) }
+        }
+        return names
+    }
+    private var skippedNote: String {
+        let y = Fmt.bytes(skippedBytes)
+        let names = mustQuitNames
+        if names.isEmpty { return String(localized: "\(y) skipped") }
+        let list = ListFormatter.localizedString(byJoining: names)
+        return names.count == 1 ? String(localized: "\(y) skipped: \(list) needs to be closed")
+                                : String(localized: "\(y) skipped: \(list) need to be closed")
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
                 hero
-                if dry { previewBanner } else if canShowUndo { UndoCard() }
+                if dry { previewBanner } else if trashedBytes > 0 { trashNote }
                 if !dry { beforeAfter }
                 results
             }
@@ -64,20 +88,24 @@ struct DoneView: View {
     private var hero: some View {
         VStack(spacing: 8) {
             ZStack {
-                Circle().fill((dry ? Color.blue : DoneStyle.accent).opacity(0.14)).frame(width: 76, height: 76)
+                Circle().fill(Theme.accent.opacity(0.14)).frame(width: 76, height: 76)
                 Image(systemName: dry ? "eye.fill" : (failed.isEmpty ? "checkmark" : "checkmark.circle"))
                     .font(.system(size: 32, weight: .semibold))
-                    .foregroundStyle(dry ? Color.blue : DoneStyle.accent)
+                    .foregroundStyle(Theme.accent)
             }
             .accessibilityHidden(true)
-            Text(dry ? "Here's what Tidy would free" : "All tidy")
+            Text(dry ? "Tidy would free" : "All tidy")
                 .font(.title3).foregroundStyle(.secondary)
             CountingBytes(value: shown)
                 .font(.system(size: 54, weight: .bold, design: .rounded))
-                .accessibilityLabel(dry ? Text("Would free \(Fmt.bytes(previewTotal))")
+                .accessibilityLabel(dry ? Text("Would free \(Fmt.bytes(previewTotal))\(failed.isEmpty ? "" : ", " + skippedNote)")
                                         : Text("Freed \(Fmt.bytes(model.freedBytes))"))
             if dry {
-                Text("Nothing was changed on your Mac.").foregroundStyle(.secondary)
+                if !failed.isEmpty {
+                    Text("(\(skippedNote))").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                } else {
+                    Text("Nothing was changed on your Mac.").foregroundStyle(.secondary)
+                }
             } else if failed.isEmpty {
                 Text("\(okCount) \(okCount == 1 ? "item" : "items") cleaned").foregroundStyle(.secondary)
             } else {
@@ -92,15 +120,31 @@ struct DoneView: View {
         HStack(spacing: 10) {
             Image(systemName: "info.circle.fill").foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Preview only, nothing was changed").fontWeight(.semibold)
-                Text("Happy with the list? Go back, untick Dry run, and clean for real.")
+                Text("Preview only, nothing was changed.").fontWeight(.semibold)
+                Text("Happy with the list? Choose 'Clean for real'.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
-        .padding(14).background(Color.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: DoneStyle.radius))
+        .padding(14).background(Theme.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DoneStyle.radius))
         .accessibilityElement(children: .combine)
     }
+
+    private var trashNote: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "trash.circle.fill").font(.title).foregroundStyle(.secondary)
+            Text("Moved to the Trash: \(Fmt.bytes(trashedBytes)). You can put these back from the Trash in Finder.")
+                .font(.callout).foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            Button("Open Trash") { openTrash() }
+                .buttonStyle(.plain).fontWeight(.semibold).foregroundStyle(Theme.accent)
+        }
+        .padding(14)
+        .background(DoneStyle.card, in: RoundedRectangle(cornerRadius: DoneStyle.radius))
+        .overlay(RoundedRectangle(cornerRadius: DoneStyle.radius).strokeBorder(Color.primary.opacity(0.06)))
+    }
+
+    private func openTrash() { NSWorkspace.shared.open(model.home.appendingPathComponent(".Trash")) }
 
     // MARK: Before / after
     private var beforeAfter: some View {
@@ -109,7 +153,7 @@ struct DoneView: View {
         return HStack(spacing: 0) {
             stat("Free before", Fmt.bytes(before), .secondary)
             Image(systemName: "arrow.right").foregroundStyle(.tertiary).accessibilityHidden(true)
-            stat("Free now", Fmt.bytes(after), DoneStyle.accent)
+            stat("Free now", Fmt.bytes(after), Theme.accent)
         }
         .padding(.vertical, 14)
         .background(DoneStyle.card, in: RoundedRectangle(cornerRadius: DoneStyle.radius))
@@ -126,26 +170,15 @@ struct DoneView: View {
 
     // MARK: Results
     @ViewBuilder private var results: some View {
-        if !failed.isEmpty && !dry {
-            section("Needs your attention") {
-                ForEach(failed, id: \.ruleID) { o in
-                    ResultRow(model: model, outcome: o, dry: dry, restored: false)
-                }
-            }
-        }
         let ok = model.outcomes.filter(\.success)
         if !ok.isEmpty {
             section(dry ? "What would be cleaned" : "What was cleaned") {
-                ForEach(ok, id: \.ruleID) { o in
-                    ResultRow(model: model, outcome: o, dry: dry, restored: model.restoredRuleIDs.contains(o.ruleID))
-                }
+                ForEach(ok, id: \.ruleID) { o in ResultRow(model: model, outcome: o, dry: dry) }
             }
         }
-        if dry && !failed.isEmpty {
-            section("Would be skipped") {
-                ForEach(failed, id: \.ruleID) { o in
-                    ResultRow(model: model, outcome: o, dry: dry, restored: false)
-                }
+        if !failed.isEmpty {
+            section("Needs your attention") {
+                ForEach(failed, id: \.ruleID) { o in ResultRow(model: model, outcome: o, dry: dry) }
             }
         }
     }
@@ -163,83 +196,31 @@ struct DoneView: View {
     // MARK: Actions
     private var actions: some View {
         VStack(spacing: 10) {
-            Button { model.reset() } label: {
-                Text("Done").fontWeight(.semibold).foregroundStyle(.white)
-                    .frame(width: 240).padding(.vertical, 8)
-                    .background(DoneStyle.accent, in: RoundedRectangle(cornerRadius: 10))
-            }
-            .buttonStyle(.plain)
-            .keyboardShortcut(.defaultAction)
-            HStack(spacing: 18) {
-                Button("Scan again") { model.startScan() }
-                Button("Open Trash") { NSWorkspace.shared.open(model.home.appendingPathComponent(".Trash")) }
-                if !dry {
-                    Button("History") { model.showHistory = true }
+            if dry {
+                Button { model.backToReview() } label: {
+                    Text("Clean for real").fontWeight(.semibold).foregroundStyle(.white)
+                        .frame(width: 240).padding(.vertical, 8)
+                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10))
                 }
-            }
-            .buttonStyle(.link)
-        }
-    }
-}
-
-// MARK: Undo
-private struct UndoCard: View {
-    @Environment(AppModel.self) private var model
-
-    private var total: Int { model.outcomes.flatMap(\.trashed).count }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let r = model.undoResult {
-                HStack(spacing: 10) {
-                    Image(systemName: r.isComplete ? "arrow.uturn.backward.circle.fill" : "exclamationmark.triangle.fill")
-                        .font(.title2).foregroundStyle(r.isComplete ? DoneStyle.accent : Color.orange)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(r.isComplete ? "Everything is back where it was" : "Some items couldn't be put back")
-                            .fontWeight(.semibold)
-                        Text(r.restored.isEmpty ? "Nothing was restored."
-                             : "\(r.restored.count) \(r.restored.count == 1 ? "item was" : "items were") put back.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                ForEach(Array(r.failed.enumerated()), id: \.offset) { _, f in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(f.file.original.lastPathComponent).font(.callout.weight(.medium))
-                        Text(f.reason).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                if !r.isComplete && !model.lastTrashed.isEmpty {
-                    Button("Try again") { model.undoLastRun() }.disabled(model.isUndoing)
-                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.defaultAction)
             } else {
-                HStack(spacing: 12) {
-                    Image(systemName: "trash.circle.fill").font(.title).foregroundStyle(.secondary)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Changed your mind?").fontWeight(.semibold)
-                        Text("\(total) \(total == 1 ? "item was" : "items were") moved to the Trash, so you can put \(total == 1 ? "it" : "them") back.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 8)
-                    Button {
-                        model.undoLastRun()
-                    } label: {
-                        if model.isUndoing {
-                            HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Putting back…") }
-                        } else {
-                            Label("Undo", systemImage: "arrow.uturn.backward")
-                        }
-                    }
-                    .buttonStyle(.plain).fontWeight(.semibold).foregroundStyle(.white)
-                    .padding(.horizontal, 16).padding(.vertical, 9)
-                    .background(Color.orange, in: RoundedRectangle(cornerRadius: 10))
-                    .disabled(model.isUndoing)
+                Button { model.reset() } label: {
+                    Text("Done").fontWeight(.semibold).foregroundStyle(.white)
+                        .frame(width: 240).padding(.vertical, 8)
+                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10))
                 }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.defaultAction)
             }
+            HStack(spacing: 18) {
+                if dry { Button("Done") { model.reset() } }
+                Button("Scan again") { model.startScan() }
+                Button("Open Trash") { openTrash() }
+                if !dry { Button("History") { model.showHistory = true } }
+            }
+            .buttonStyle(.plain).foregroundStyle(Theme.accent)
         }
-        .padding(14)
-        .background(DoneStyle.card, in: RoundedRectangle(cornerRadius: DoneStyle.radius))
-        .overlay(RoundedRectangle(cornerRadius: DoneStyle.radius).strokeBorder(Color.primary.opacity(0.06)))
     }
 }
 
@@ -248,28 +229,26 @@ private struct ResultRow: View {
     let model: AppModel
     let outcome: ItemOutcome
     let dry: Bool
-    let restored: Bool
 
     private var rule: Rule? { model.items.first { $0.id == outcome.ruleID }?.rule }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon).font(.title3).foregroundStyle(tint).frame(width: 24)
+            Image(systemName: outcome.success ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.title3).foregroundStyle(outcome.success ? Theme.accent : .orange).frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(model.title(for: outcome.ruleID)).fontWeight(.medium)
-                if restored {
-                    Text("Put back where it was").font(.callout).foregroundStyle(.secondary)
-                } else if !outcome.success {
+                if !outcome.success {
                     Text(ResultText.problem(outcome: outcome, rule: rule)).font(.callout)
                     Text(ResultText.advice(outcome: outcome, rule: rule)).font(.callout).foregroundStyle(.secondary)
                 } else if !dry, let r = rule {
-                    Text(r.action.isPermanent ? "Cleared" : "Moved to the Trash")
+                    Text(r.action.isPermanent ? "Removed for good" : "Moved to the Trash")
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 8)
-            if outcome.success && !restored {
+            if outcome.success {
                 Text(Fmt.bytes(outcome.bytesFreed)).monospacedDigit().foregroundStyle(.secondary)
             }
         }
@@ -277,25 +256,13 @@ private struct ResultRow: View {
         .overlay(alignment: .bottom) { Divider().padding(.leading, 50) }
         .accessibilityElement(children: .combine)
     }
-
-    private var icon: String {
-        if restored { return "arrow.uturn.backward.circle.fill" }
-        return outcome.success ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
-    }
-    private var tint: Color {
-        if restored { return .secondary }
-        return outcome.success ? DoneStyle.accent : .orange
-    }
 }
 
 /// Turns technical failure messages into plain language and a next step.
 enum ResultText {
     static func appName(_ bundleID: String?) -> String {
         guard let id = bundleID else { return String(localized: "the app") }
-        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
-            return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
-        }
-        return id.split(separator: ".").last.map(String.init)?.capitalized ?? id
+        return Fmt.appName(id)
     }
 
     static func problem(outcome: ItemOutcome, rule: Rule?) -> String {

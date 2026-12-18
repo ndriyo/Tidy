@@ -14,16 +14,24 @@ public struct HistoryRun: Codable, Sendable, Equatable, Identifiable {
     public var date: Date
     public var bytesFreed: Int64
     public var items: [HistoryItem]
-    public var trashed: [TrashedFile]
     public var isDryRun: Bool
-    public var restored: Bool
     public init(id: UUID = UUID(), date: Date = Date(), bytesFreed: Int64, items: [HistoryItem],
-                trashed: [TrashedFile] = [], isDryRun: Bool = false, restored: Bool = false) {
+                isDryRun: Bool = false) {
         self.id = id; self.date = date; self.bytesFreed = bytesFreed; self.items = items
-        self.trashed = trashed; self.isDryRun = isDryRun; self.restored = restored
+        self.isDryRun = isDryRun
     }
-    /// Can this run still be undone?
-    public var canUndo: Bool { !isDryRun && !restored && !trashed.isEmpty }
+
+    private enum CodingKeys: String, CodingKey { case id, date, bytesFreed, items, isDryRun }
+
+    /// Tolerant decoder: older history files may carry removed keys (trashed, restored), which are ignored.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        date = try c.decode(Date.self, forKey: .date)
+        bytesFreed = try c.decode(Int64.self, forKey: .bytesFreed)
+        items = try c.decodeIfPresent([HistoryItem].self, forKey: .items) ?? []
+        isDryRun = try c.decodeIfPresent(Bool.self, forKey: .isDryRun) ?? false
+    }
 }
 
 /// Persists past cleanups as JSON. Keeps the newest 50.
@@ -53,13 +61,6 @@ public struct HistoryStore: Sendable {
         runs.insert(run, at: 0)
         if runs.count > Self.maxRuns { runs = Array(runs.prefix(Self.maxRuns)) }
         save(runs)
-        return runs
-    }
-
-    @discardableResult
-    public func markRestored(_ id: UUID) -> [HistoryRun] {
-        var runs = load()
-        if let i = runs.firstIndex(where: { $0.id == id }) { runs[i].restored = true; save(runs) }
         return runs
     }
 
