@@ -50,7 +50,7 @@ if [ -f "$ROOT/Scripts/AppIcon.icns" ]; then
   cp "$ROOT/Scripts/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
   ICON_KEY='<key>CFBundleIconFile</key><string>AppIcon</string>'
 else
-  echo "   (no Scripts/AppIcon.icns; run Scripts/make-icon.sh for a placeholder)"
+  echo "   (no Scripts/AppIcon.icns; run Scripts/make-icon.sh to build it)"
   ICON_KEY=''
 fi
 
@@ -68,6 +68,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   $ICON_KEY
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><false/>
   <key>NSHighResolutionCapable</key><true/>
