@@ -10,7 +10,7 @@ A free, open-source storage cleaner for macOS. Tidy finds things that are safe t
 
 ## Download
 
-Get the latest `Tidy-<version>.zip` from [Releases](https://github.com/ndriyo/Tidy/releases), unzip it and move `Tidy.app` to Applications. Release builds are signed with a Developer ID and notarized by Apple, so they open without Gatekeeper warnings.
+Get the latest `Tidy-<version>.dmg` from [Releases](https://github.com/ndriyo/Tidy/releases), open it and drag Tidy onto the Applications folder. Release builds are signed with a Developer ID and notarized by Apple, so they open without Gatekeeper warnings.
 
 ## Status
 
@@ -71,7 +71,7 @@ swift test             # run tests
 swift run Tidy         # launch from the terminal
 
 Scripts/make-icon.sh   # rebuild Scripts/AppIcon.icns from Scripts/icon/AppIcon-1024.png
-Scripts/build-app.sh   # produces dist/Tidy.app and dist/Tidy-<version>.zip
+Scripts/build-app.sh   # produces dist/Tidy.app, Tidy-<version>.dmg and .zip
 ```
 
 `build-app.sh` builds a universal (arm64 + x86_64) binary when possible, ad-hoc signs it with hardened runtime, and bundles the rules resource bundle in `Contents/Resources`. For Developer ID signing and notarization:
@@ -87,7 +87,7 @@ Instead of `NOTARY_PROFILE` you can pass `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_
 
 1. Bump `VERSION` and merge to `main`.
 2. Push a matching tag: `git tag v0.2.0 && git push origin v0.2.0`.
-3. The [Release workflow](.github/workflows/release.yml) runs the tests, builds a universal app, signs and notarizes it, and attaches `Tidy-<version>.zip` to the GitHub release for that tag. The secrets it needs are listed at the top of the workflow file.
+3. The [Release workflow](.github/workflows/release.yml) runs the tests, builds a universal app, signs and notarizes it, and attaches `Tidy-<version>.dmg` and `.zip` to the GitHub release for that tag. The secrets it needs are listed at the top of the workflow file.
 
 ## Adding a rule
 

@@ -4,7 +4,7 @@
 # Env vars (all optional):
 #   ARCHS          "arm64 x86_64" (default) or e.g. "arm64" for native-only
 #   SIGN_IDENTITY  Developer ID Application identity; default is ad-hoc ("-")
-#   NOTARY_PROFILE notarytool keychain profile; with SIGN_IDENTITY, notarizes+staples+zips
+#   NOTARY_PROFILE notarytool keychain profile; with SIGN_IDENTITY, notarizes+staples the app and the .dmg
 #   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
 #                  alternative to NOTARY_PROFILE (e.g. in CI): Apple ID, team ID and
 #                  app-specific password passed straight to notarytool
@@ -96,22 +96,49 @@ fi
 codesign --verify --deep --strict --verbose=2 "$APP"
 
 ZIP="$OUT_DIR/Tidy-$VERSION.zip"
+DMG="$OUT_DIR/Tidy-$VERSION.dmg"
 NOTARY_AUTH=()
 if [ -n "${NOTARY_PROFILE:-}" ]; then
   NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
 elif [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_PASSWORD:-}" ]; then
   NOTARY_AUTH=(--apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD")
 fi
-if [ -n "${SIGN_IDENTITY:-}" ] && [ ${#NOTARY_AUTH[@]} -gt 0 ]; then
-  echo "==> Notarizing"
+NOTARIZE=0
+[ -n "${SIGN_IDENTITY:-}" ] && [ ${#NOTARY_AUTH[@]} -gt 0 ] && NOTARIZE=1
+
+# 1) Notarize the app itself and staple its ticket, so a copy dragged out of
+#    the disk image (or unzipped) also validates offline.
+if [ "$NOTARIZE" = "1" ]; then
+  echo "==> Notarizing app"
   ditto -c -k --keepParent "$APP" "$OUT_DIR/Tidy-notarize.zip"
   xcrun notarytool submit "$OUT_DIR/Tidy-notarize.zip" "${NOTARY_AUTH[@]}" --wait
   xcrun stapler staple "$APP"
   rm -f "$OUT_DIR/Tidy-notarize.zip"
-  ditto -c -k --keepParent "$APP" "$ZIP"
-  echo "==> Notarized and zipped: $ZIP"
+fi
+
+# 2) Zip (kept for scripted installs and future update tooling).
+rm -f "$ZIP"
+ditto -c -k --keepParent "$APP" "$ZIP"
+
+# 3) Disk image: Tidy.app next to an Applications shortcut, so users drag to install.
+echo "==> Creating $DMG"
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+ditto "$APP" "$STAGE/Tidy.app"
+ln -s /Applications "$STAGE/Applications"
+rm -f "$DMG"
+hdiutil create -volname "Tidy $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
+rm -rf "$STAGE"
+
+if [ -n "${SIGN_IDENTITY:-}" ]; then
+  codesign --force --timestamp -s "$SIGN_IDENTITY" "$DMG"
+fi
+if [ "$NOTARIZE" = "1" ]; then
+  echo "==> Notarizing disk image"
+  xcrun notarytool submit "$DMG" "${NOTARY_AUTH[@]}" --wait
+  xcrun stapler staple "$DMG"
+  echo "==> Notarized: $DMG and $ZIP"
 else
-  ditto -c -k --keepParent "$APP" "$ZIP"
-  echo "==> Zipped: $ZIP (not notarized; users must right-click > Open on first launch)"
+  echo "==> Built $DMG and $ZIP (not notarized; users must right-click > Open on first launch)"
 fi
 echo "==> Done: $APP"
