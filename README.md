@@ -10,6 +10,7 @@
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ndriyo/Tidy/badge)](https://scorecard.dev/viewer/?uri=github.com/ndriyo/Tidy)
 
 A free, open-source storage cleaner for macOS. Tidy finds things that are safe to remove (caches, logs, old developer leftovers), shows you exactly what and how much, and only acts on what you approve.
 
@@ -22,6 +23,17 @@ A free, open-source storage cleaner for macOS. Tidy finds things that are safe t
 ## Download
 
 Get the latest `Tidy-<version>.dmg` from [Releases](https://github.com/ndriyo/Tidy/releases), open it and drag Tidy onto the Applications folder. Release builds are signed with a Developer ID and notarized by Apple, so they open without Gatekeeper warnings.
+
+### Verify a download
+
+Every release file is built by the [Release workflow](.github/workflows/release.yml) on GitHub and carries a signed [build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations) (from 0.1.3 on). To check that a file came from this repository and was not altered:
+
+```sh
+gh attestation verify Tidy-<version>.dmg --repo ndriyo/Tidy
+spctl -a -vv -t open --context context:primary-signature Tidy-<version>.dmg   # Apple notarization
+```
+
+The SHA-256 of each file is listed in the release notes.
 
 ## Status
 

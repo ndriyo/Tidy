@@ -6,6 +6,14 @@ All notable changes to Tidy are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Release files carry a signed build provenance attestation; verify with
+  `gh attestation verify Tidy-<version>.dmg --repo ndriyo/Tidy`.
+- OpenSSF Scorecard analysis of the repository, with a README badge.
+
+### Changed
+- Workflows run with least-privilege token permissions.
+
 ## [0.1.2] - 2026-12-18
 
 ### Added
