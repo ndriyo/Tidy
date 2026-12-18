@@ -10,9 +10,15 @@ A free, open-source storage cleaner for macOS. Tidy finds things that are safe t
 
 ## Status
 
-Early release (v0.1.0). 25 cleanup rules, a Home → Review → Done flow, dry-run mode, and a safety guard around every deletion.
+Early release (v0.1.x). What works today:
 
-Not yet implemented: the large-file finder (for example old screen recordings), unused-app detection, `node_modules` finder, Docker and simulator cleanup (these need command-only sizing), Undo history, and localization beyond English. Contributions welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Guided Home, Review and Done flow with a storage ring, category cards, search and sort
+- 25 cleanup rules plus automatic discovery of large files and `node_modules` folders
+- A detail sheet that lists what is inside each item before you remove it (with Quick Look and Reveal in Finder)
+- Trash-first cleaning with **Undo** and a saved history of past cleanups
+- Dry-run mode, a safety guard around every deletion, a menu-bar item, onboarding, light and dark mode
+
+Not yet implemented: unused-app detection, notarized releases and auto-update, and translations beyond English. Contributions welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Screenshots
 

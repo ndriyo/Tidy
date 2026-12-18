@@ -4,77 +4,61 @@ import TidyCore
 struct RiskBadge: View {
     let risk: Risk
     var body: some View {
-        Text(risk.label).font(.caption.weight(.semibold))
-            .padding(.horizontal, 8).padding(.vertical, 2)
-            .background(risk.color.opacity(0.18), in: Capsule())
-            .foregroundStyle(risk.color)
-            .accessibilityLabel(String(localized: "Risk: \(risk.label)"))
+        HStack(spacing: 3) {
+            Image(systemName: icon).font(.caption2)
+            Text(risk.label).font(.caption.weight(.semibold))
+        }
+        .padding(.horizontal, 8).padding(.vertical, 2)
+        .background(risk.color.opacity(0.16), in: Capsule())
+        .foregroundStyle(risk.color)
+        .accessibilityLabel(String(localized: "Risk: \(risk.label)"))
+    }
+    private var icon: String {
+        switch risk {
+        case .safe: "checkmark.shield"
+        case .checkFirst: "eye"
+        case .careful: "exclamationmark.triangle"
+        }
     }
 }
 
 struct ItemRow: View {
     @Environment(AppModel.self) private var model
     let item: ScanItem
-    @Local private var showInfo = false
+    @Local private var showDetail = false
+    @Local private var hovering = false
+
+    private var selected: Bool { model.selection.contains(item.id) }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Toggle(isOn: Binding(get: { model.selection.contains(item.id) },
-                                 set: { _ in model.toggle(item) })) { EmptyView() }
+        HStack(spacing: 12) {
+            Toggle(isOn: Binding(get: { selected }, set: { _ in model.toggle(item) })) { EmptyView() }
                 .toggleStyle(.checkbox).labelsHidden()
                 .accessibilityLabel(item.rule.title)
                 .accessibilityValue(Fmt.bytes(item.bytes))
-            VStack(alignment: .leading, spacing: 3) {
-                HStack {
-                    Text(item.rule.title).fontWeight(.medium)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(item.rule.title).font(.body.weight(.semibold))
                     RiskBadge(risk: item.rule.risk)
-                    Spacer()
-                    Text(Fmt.bytes(item.bytes)).monospacedDigit().foregroundStyle(.secondary)
                 }
-                Text(item.rule.summary).font(.callout).foregroundStyle(.secondary)
+                Text(item.rule.summary).font(.callout).foregroundStyle(.secondary).lineLimit(1)
             }
-            Button { showInfo.toggle() } label: { Image(systemName: "info.circle") }
+            Spacer(minLength: 8)
+            Text(Fmt.bytes(item.bytes)).font(.title3.weight(.semibold)).monospacedDigit()
+            Button { showDetail = true } label: { Image(systemName: "info.circle").font(.title3) }
                 .buttonStyle(.borderless)
+                .help(String(localized: "See what's inside"))
                 .accessibilityLabel(String(localized: "More about \(item.rule.title)"))
-                .popover(isPresented: $showInfo) { InfoPopover(item: item) }
         }
-        .padding(.vertical, 3)
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill(selected ? Theme.accent.opacity(0.10) : Theme.cardFill))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .strokeBorder(selected ? Theme.accent.opacity(0.5) : (hovering ? Theme.accent.opacity(0.35) : Theme.cardStroke)))
         .contentShape(Rectangle())
+        .onHover { hovering = $0 }
         .onTapGesture { model.toggle(item) }
-    }
-}
-
-struct InfoPopover: View {
-    let item: ScanItem
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(item.rule.title).font(.headline)
-            Text(item.rule.impact)
-            Label(item.rule.regenerates ? String(localized: "Comes back automatically when needed")
-                  : String(localized: "Does not come back by itself"),
-                  systemImage: item.rule.regenerates ? "arrow.triangle.2.circlepath" : "exclamationmark.circle")
-                .foregroundStyle(.secondary)
-            Text(item.rule.action.wording).font(.callout).foregroundStyle(.secondary)
-            if !item.resolvedPaths.isEmpty {
-                Divider()
-                Text("Where it lives").font(.subheadline.weight(.semibold))
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(item.resolvedPaths, id: \.self) { url in
-                            HStack {
-                                Text(url.path).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
-                                Spacer()
-                                Button("Show in Finder") {
-                                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                                }
-                                .controlSize(.small)
-                            }
-                        }
-                    }
-                }
-                .frame(maxHeight: 140)
-            }
-        }
-        .padding(16).frame(width: 400)
+        .sheet(isPresented: $showDetail) { ItemDetailSheet(item: item) }
+        .accessibilityElement(children: .contain)
     }
 }

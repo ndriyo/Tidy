@@ -24,6 +24,17 @@ final class AppModel {
     var lastRunWasDry = false
     var lastTrashed: [TrashedFile] = []
     var showFullDiskCard: Bool
+    // Undo / history
+    var historyStore = HistoryStore()
+    /// Test/mock hook replacing the real Restorer.
+    var restoreHandler: (@Sendable ([TrashedFile]) -> RestoreResult)?
+    var freeBefore: Int64 = 0
+    var lastRunID: UUID?
+    var isUndoing = false
+    var showHistory = false
+    var undoResult: RestoreResult?
+    var restoredRuleIDs: Set<String> = []
+    var history: [HistoryRun] { historyStore.load() }
     var dryRunDefault: Bool {
         didSet { UserDefaults.standard.set(dryRunDefault, forKey: "dryRunDefault") }
     }
@@ -118,8 +129,10 @@ final class AppModel {
         guard !chosen.isEmpty else { return }
         phase = .cleaning
         lastRunWasDry = dryRun
+        undoResult = nil; restoredRuleIDs = []; lastRunID = nil
         Task {
             let before = scanner.diskUsage().free
+            freeBefore = before
             let result = await cleaner.clean(chosen, dryRun: dryRun, home: home)
             outcomes = result
             lastTrashed = result.flatMap(\.trashed)
@@ -128,7 +141,45 @@ final class AppModel {
             let delta = disk.free - before
             // Prefer what the disk really gained; fall back to what the cleaner reports.
             freedBytes = dryRun ? 0 : (delta > 0 ? delta : reported)
+            recordHistory(dryRun: dryRun, chosen: chosen)
             phase = .done
+        }
+    }
+
+    private func recordHistory(dryRun: Bool, chosen: [ScanItem]) {
+        let items = outcomes.map { HistoryItem(title: title(for: $0.ruleID), bytes: $0.bytesFreed, success: $0.success) }
+        let run = HistoryRun(bytesFreed: freedBytes, items: items, trashed: lastTrashed, isDryRun: dryRun)
+        lastRunID = run.id
+        if !dryRun { historyStore.append(run) }
+    }
+
+    /// Puts back everything the last cleanup moved to the Trash.
+    func undoLastRun() { undo(files: lastTrashed, runID: lastRunID) }
+
+    /// Undo a past run from History.
+    func undo(run: HistoryRun) -> RestoreResult {
+        let r = (restoreHandler ?? { Restorer(home: self.home).restore($0) })(run.trashed)
+        if r.isComplete { historyStore.markRestored(run.id) }
+        refreshDisk()
+        return r
+    }
+
+    private func undo(files: [TrashedFile], runID: UUID?) {
+        guard !files.isEmpty, !isUndoing else { return }
+        isUndoing = true
+        let handler = restoreHandler ?? { [home] in Restorer(home: home).restore($0) }
+        Task {
+            let r = await Task.detached { handler(files) }.value
+            undoResult = r
+            let done = Set(r.restored.map(\.trashed))
+            for o in outcomes where !o.trashed.isEmpty && o.trashed.allSatisfy({ done.contains($0.trashed) }) {
+                restoredRuleIDs.insert(o.ruleID)
+                freedBytes = max(0, freedBytes - o.bytesFreed)
+            }
+            lastTrashed = r.failed.map(\.file)
+            if r.isComplete, let id = runID { historyStore.markRestored(id) }
+            refreshDisk()
+            isUndoing = false
         }
     }
 

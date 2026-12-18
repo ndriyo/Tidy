@@ -3,7 +3,8 @@ import TidyCore
 
 enum Fmt {
     static func bytes(_ n: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: n, countStyle: .file)
+        if n <= 0 { return String(localized: "0 MB") }
+        return ByteCountFormatter.string(fromByteCount: n, countStyle: .file)
     }
 }
 

@@ -6,38 +6,74 @@ struct ConfirmSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Local private var dryRun: Bool = false
 
+    private var items: [ScanItem] { model.selectedItems }
+    private var trashBytes: Int64 { items.filter { !$0.rule.action.isPermanent }.reduce(0) { $0 + $1.bytes } }
+    private var permBytes: Int64 { items.filter { $0.rule.action.isPermanent }.reduce(0) { $0 + $1.bytes } }
+    private var quitApps: [String] { Array(Set(items.compactMap(\.rule.requiresQuit))).sorted() }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Ready to free up \(Fmt.bytes(model.selectedBytes))?").font(.title2.bold())
-            Text("Here is exactly what will happen:").foregroundStyle(.secondary)
-            List(model.selectedItems) { item in
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles").font(.largeTitle).foregroundStyle(Theme.accent)
+                VStack(alignment: .leading) {
+                    Text("Ready to free up \(Fmt.bytes(model.selectedBytes))?").font(.title2.bold())
+                    Text("Here is exactly what will happen.").foregroundStyle(.secondary)
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(items.count) items, \(Fmt.bytes(model.selectedBytes)).").fontWeight(.semibold)
+                if trashBytes > 0 {
+                    Label("Moved to the Trash: \(Fmt.bytes(trashBytes)) (you can undo).", systemImage: "arrow.uturn.backward.circle")
+                }
+                if permBytes > 0 {
+                    Label("Removed for good: \(Fmt.bytes(permBytes)), mostly caches that rebuild automatically.",
+                          systemImage: "exclamationmark.circle").foregroundStyle(.orange)
+                }
+                if !quitApps.isEmpty {
+                    Label("Please quit these apps first: \(quitApps.joined(separator: ", ")).", systemImage: "power")
+                        .foregroundStyle(.red)
+                }
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+
+            List(items) { item in
+                HStack {
+                    Image(systemName: item.rule.category.symbol).foregroundStyle(.secondary).frame(width: 22)
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(item.rule.title).fontWeight(.medium)
-                        Spacer()
-                        Text(Fmt.bytes(item.bytes)).monospacedDigit().foregroundStyle(.secondary)
+                        Text(item.rule.action.isPermanent ? String(localized: "Removed for good") : String(localized: "Moved to the Trash"))
+                            .font(.caption).foregroundStyle(item.rule.action.isPermanent ? Color.orange : Color.secondary)
                     }
-                    Text(item.rule.action.wording).font(.callout)
-                        .foregroundStyle(item.rule.action.isPermanent ? Color.red : Color.secondary)
-                    if case .command = item.rule.action, let q = item.rule.requiresQuit {
-                        Text("Needs \(q) to be closed.").font(.caption).foregroundStyle(.secondary)
-                    }
+                    Spacer()
+                    Text(Fmt.bytes(item.bytes)).monospacedDigit().foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }
-            .frame(minHeight: 180)
-            Toggle("Dry run (show what would happen, change nothing)", isOn: $dryRun)
+            .frame(minHeight: 160)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+            Toggle(isOn: $dryRun) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Dry run")
+                    Text("Preview only, nothing is changed.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(dryRun ? String(localized: "Run dry run") : String(localized: "Clean")) {
-                    dismiss()
-                    model.clean(dryRun: dryRun)
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).controlSize(.large)
+                Button(role: dryRun ? nil : .destructive) {
+                    dismiss(); model.clean(dryRun: dryRun)
+                } label: {
+                    Text(dryRun ? String(localized: "Preview") : String(localized: "Clean \(Fmt.bytes(model.selectedBytes))"))
+                        .padding(.horizontal, 0)
                 }
-                .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                .buttonStyle(.plain).foregroundStyle(.white)
+                .padding(.horizontal, 20).padding(.vertical, 9)
+                .background(dryRun ? Theme.accent : Color.red, in: Capsule()).keyboardShortcut(.defaultAction)
             }
         }
-        .padding(20).frame(width: 520, height: 440)
+        .padding(22).frame(width: 540, height: 560)
         .onAppear { dryRun = model.dryRunDefault }
     }
 }

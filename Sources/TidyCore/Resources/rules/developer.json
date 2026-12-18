@@ -178,7 +178,9 @@
     "title": "Unavailable iOS simulators",
     "category": "developer",
     "risk": "safe",
-    "paths": [],
+    "paths": [
+      "~/Library/Developer/CoreSimulator/Devices"
+    ],
     "action": {
       "command": {
         "_0": "xcrun",
@@ -189,7 +191,7 @@
         ]
       }
     },
-    "summary": "Simulators for iOS versions that are no longer installed.",
+    "summary": "Simulators for iOS versions that are no longer installed. Size shown is all simulators; only the unusable ones are removed.",
     "impact": "Only simulators that can no longer run are removed.",
     "regenerates": false,
     "detectCommand": "xcrun"
@@ -199,7 +201,9 @@
     "title": "Docker unused data",
     "category": "developer",
     "risk": "careful",
-    "paths": [],
+    "paths": [
+      "~/Library/Containers/com.docker.docker/Data/vms"
+    ],
     "action": {
       "command": {
         "_0": "docker",
@@ -210,7 +214,7 @@
         ]
       }
     },
-    "summary": "Stopped containers, unused networks and dangling images.",
+    "summary": "Stopped containers, unused networks and dangling images. Size shown is Docker's whole disk; only unused data is removed.",
     "impact": "Stopped containers are deleted and images may need to download again. Volumes with your data are kept.",
     "regenerates": false,
     "detectCommand": "docker"

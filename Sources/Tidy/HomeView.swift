@@ -1,61 +1,120 @@
 import SwiftUI
+import TidyCore
+
+enum LastScan {
+    static let dateKey = "lastScanDate", foundKey = "lastScanFound", freedKey = "lastScanFreed"
+    static func recordScan(found: Int64) {
+        let d = UserDefaults.standard
+        d.set(Date().timeIntervalSince1970, forKey: dateKey); d.set(found, forKey: foundKey); d.set(0, forKey: freedKey)
+    }
+    static func recordFreed(_ bytes: Int64) { UserDefaults.standard.set(bytes, forKey: freedKey) }
+}
 
 struct HomeView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage(LastScan.dateKey) private var lastDate: Double = 0
+    @AppStorage(LastScan.foundKey) private var lastFound: Double = 0
+    @AppStorage(LastScan.freedKey) private var lastFreed: Double = 0
+    @Local private var glow = false
+
+    private var fraction: Double { model.disk.total == 0 ? 0 : Double(model.disk.used) / Double(model.disk.total) }
+    private var low: Bool { fraction > 0.9 }
+
+    private var headline: String {
+        if low { return String(localized: "Running low: only \(Fmt.bytes(model.disk.free)) free") }
+        if fraction > 0.75 { return String(localized: "Getting full: \(Fmt.bytes(model.disk.free)) free") }
+        return String(localized: "Your Mac has \(Fmt.bytes(model.disk.free)) free")
+    }
+    private var subline: String {
+        if low { return String(localized: "A quick tidy-up can give your Mac room to breathe.") }
+        if fraction > 0.75 { return String(localized: "Let's find some things you no longer need.") }
+        return String(localized: "Want to see what could be cleaned up? Scanning changes nothing.")
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                Image(systemName: "sparkles").font(.system(size: 44)).foregroundStyle(.tint)
-                    .accessibilityHidden(true)
-                Text("Free up space on your Mac").font(.largeTitle.bold())
-                DiskBar(disk: model.disk).frame(maxWidth: 460)
-
-                if let err = model.errorMessage {
-                    Text(err).foregroundStyle(.red)
-                }
-
-                Button {
-                    model.startScan()
-                } label: {
-                    Text("Scan").font(.title2.weight(.semibold)).frame(width: 200, height: 36)
-                }
-                .buttonStyle(.borderedProminent).controlSize(.large)
-                .keyboardShortcut(.defaultAction)
-                .accessibilityHint(String(localized: "Looks for files you can safely remove. Nothing is deleted yet."))
-
-                if model.showFullDiskCard { FullDiskCard() }
-
-                VStack(spacing: 6) {
-                    Label("Tidy works offline and sends nothing anywhere.", systemImage: "lock.shield")
-                    Text("Some space is managed by macOS itself (like system files and purgeable storage), so it won't appear here.")
-                        .multilineTextAlignment(.center)
-                }
-                .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: 460)
-            }
-            .padding(32).frame(maxWidth: .infinity)
+        VStack(spacing: Theme.Space.l) {
+            Spacer(minLength: 0)
+            hero
+            trustRow
+            lastScanLine
+            Spacer(minLength: 0)
         }
+        .padding(Theme.Space.xl)
+        .frame(maxWidth: 820)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { model.refreshDisk() }
     }
-}
 
-struct FullDiskCard: View {
-    @Environment(AppModel.self) private var model
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Let Tidy see more (optional)", systemImage: "hand.raised").font(.headline)
-            Text("macOS hides some folders, like Mail and Safari data, unless you allow Full Disk Access. Without it Tidy still works. It just finds a bit less.")
-                .font(.callout).foregroundStyle(.secondary)
-            HStack {
-                Button("Open Privacy Settings") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-                        NSWorkspace.shared.open(url)
-                    }
+    private var hero: some View {
+        HStack(spacing: 36) {
+            StorageRing(disk: model.disk).frame(width: 230, height: 230)
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                Text(headline).font(Theme.Font.hero).foregroundStyle(low ? Theme.danger : .primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(subline).font(.title3).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: Theme.Space.l) {
+                    stat(String(localized: "Used"), Fmt.bytes(model.disk.used))
+                    stat(String(localized: "Free"), Fmt.bytes(model.disk.free))
+                    stat(String(localized: "Total"), Fmt.bytes(model.disk.total))
                 }
-                Button("Not now") { model.dismissFullDiskCard() }.buttonStyle(.borderless)
+                if let err = model.errorMessage { Text(err).foregroundStyle(Theme.danger) }
+                Button { model.startScan() } label: {
+                    Label("Scan my Mac", systemImage: "magnifyingglass")
+                }
+                .buttonStyle(.tidyPrimary)
+                .keyboardShortcut(.defaultAction)
+                .background(Capsule().fill(Theme.accent.opacity(glow ? 0.0 : 0.35)).scaleEffect(glow ? 1.25 : 1).blur(radius: 6))
+                .padding(.top, Theme.Space.xs)
+                .accessibilityHint(String(localized: "Looks for files you can safely remove. Nothing is deleted yet."))
             }
+            Spacer(minLength: 0)
         }
-        .padding(16).frame(maxWidth: 460, alignment: .leading)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+        .tidyCard(padding: 32)
+        .onAppear { withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: false)) { glow = true } }
+    }
+
+    private func stat(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption).foregroundStyle(.secondary).textCase(.uppercase)
+            Text(value).font(.system(.headline, design: .rounded))
+        }
+    }
+
+    private var trustRow: some View {
+        HStack(alignment: .top, spacing: Theme.Space.m) {
+            trust("wifi.slash", String(localized: "Works offline"), String(localized: "Nothing ever leaves your Mac."))
+            trust("arrow.uturn.backward.circle", String(localized: "Trash first"), String(localized: "Moved to the Trash, so you can undo."))
+            trust("checklist", String(localized: "You choose"), String(localized: "Nothing goes unless you tick it."))
+        }
+    }
+
+    private func trust(_ symbol: String, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .top, spacing: Theme.Space.m) {
+            Image(systemName: symbol).font(.system(size: 22, weight: .medium)).foregroundStyle(Theme.accent)
+                .frame(width: 40, height: 40)
+                .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.Radius.m, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(.headline, design: .rounded))
+                Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tidyCard()
+    }
+
+    @ViewBuilder private var lastScanLine: some View {
+        VStack(spacing: Theme.Space.xs) {
+            if lastDate > 0 {
+                let when = Date(timeIntervalSince1970: lastDate).formatted(.relative(presentation: .named))
+                let found = Fmt.bytes(Int64(lastFound)), freed = Fmt.bytes(Int64(lastFreed))
+                Label(lastFreed > 0 ? String(localized: "Last scan: \(found) found, \(freed) freed, \(when)") : String(localized: "Last scan: \(found) found, \(when)"), systemImage: "clock")
+            } else {
+                Label("You haven't scanned yet. Your first scan takes about a minute.", systemImage: "clock")
+            }
+            Text("Some space is managed by macOS itself (system files, purgeable storage), so it won't appear here.")
+        }
+        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
     }
 }
