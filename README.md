@@ -5,7 +5,7 @@ A free, open-source storage cleaner for macOS. Tidy finds things that are safe t
 - Native SwiftUI app, macOS 14+
 - Fully offline: no network access, no accounts, **no telemetry**
 - Rules are plain JSON files, so the catalog is easy to audit and extend
-- Trash-first: most things go to the Trash first, so you can restore them from Finder. Caches and emptying the Trash are removed for good, and Tidy tells you which is which
+- Always clear: every item says whether it is moved to the Trash (restore from Finder) or removed for good. Regenerating caches and logs are removed for good; your own files go to the Trash
 - MIT licensed
 
 ## Status
@@ -15,7 +15,7 @@ Early release (v0.1.x). What works today:
 - Guided Home, Review and Done flow with a storage ring, category cards, search and sort
 - 25 cleanup rules plus automatic discovery of large files and `node_modules` folders
 - A detail sheet that lists what is inside each item before you remove it (with Quick Look and Reveal in Finder)
-- Trash-first cleaning (restore from Finder) and a read-only history of past cleanups
+- Clear labels on every item (moved to the Trash, or removed for good) and a read-only history of past cleanups
 - Dry-run mode, a safety guard around every deletion, a menu-bar item, onboarding, light and dark mode
 
 Not yet implemented: unused-app detection, notarized releases and auto-update, and translations beyond English. Contributions welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).

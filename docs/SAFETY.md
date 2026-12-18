@@ -14,9 +14,11 @@ Regardless of what a rule says, the cleaner refuses to act on:
 
 Rule paths are resolved and checked against the deny list after expansion, not just as written.
 
-## Trash-first
+## Trash or permanent delete, always labelled
 
-Default action is moving to the Trash; the user can put items back from the Trash in Finder. Tidy has no in-app Undo, because permanently deleted items (regenerating caches, an emptied Trash) can never be restored and an Undo button would over-promise. Permanent `delete` is limited to regenerating caches; `emptyTrash` is only run when the user selects it.
+Rules that touch your own files (large files, old installers, Xcode device support, AI models, `node_modules`) use `trash`: the user can put items back from the Trash in Finder. Regenerating caches and logs use `delete` (permanent) because they rebuild themselves; some tools are cleaned with their own command. The Review and confirm screens say which applies to each item.
+
+Tidy has no in-app Undo, because permanently deleted items can never be restored and an Undo button would over-promise. Permanent `delete` is limited to regenerating caches; `emptyTrash` is only run when the user selects it.
 
 ## Dry-run
 

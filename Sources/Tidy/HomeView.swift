@@ -90,7 +90,7 @@ struct HomeView: View {
     private var trustRow: some View {
         HStack(alignment: .top, spacing: Theme.Space.m) {
             trust("wifi.slash", String(localized: "Works offline"), String(localized: "Nothing ever leaves your Mac."))
-            trust("trash", String(localized: "Trash first"), String(localized: "Restore from the Trash in Finder."))
+            trust("eye", String(localized: "Clear about it"), String(localized: "Each item says if it goes to the Trash or is removed for good."))
             trust("checklist", String(localized: "You choose"), String(localized: "Nothing goes unless you tick it."))
         }
         .fixedSize(horizontal: false, vertical: true)
