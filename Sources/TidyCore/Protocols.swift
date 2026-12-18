@@ -21,3 +21,9 @@ public protocol SafetyChecking: Sendable {
 public protocol Cleaning: Sendable {
     func clean(_ items: [ScanItem], dryRun: Bool, home: URL) async -> [ItemOutcome]
 }
+
+/// Finds cleanup candidates that aren't a fixed path: large files, node_modules folders, etc.
+/// Yields ScanItems carrying synthetic Rules (action .trash, risk .checkFirst, paths = the exact files). (Agent D)
+public protocol Discovering: Sendable {
+    func discover(home: URL) -> AsyncStream<ScanItem>
+}

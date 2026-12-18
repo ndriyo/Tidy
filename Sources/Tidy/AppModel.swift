@@ -10,6 +10,7 @@ final class AppModel {
     let rules: any RuleProviding
     let scanner: any Scanning
     let cleaner: any Cleaning
+    let discoverers: [any Discovering]
     let home: URL
 
     var phase: Phase = .home
@@ -21,6 +22,7 @@ final class AppModel {
     var outcomes: [ItemOutcome] = []
     var freedBytes: Int64 = 0
     var lastRunWasDry = false
+    var lastTrashed: [TrashedFile] = []
     var showFullDiskCard: Bool
     var dryRunDefault: Bool {
         didSet { UserDefaults.standard.set(dryRunDefault, forKey: "dryRunDefault") }
@@ -28,8 +30,10 @@ final class AppModel {
 
     private var scanTask: Task<Void, Never>?
 
-    init(rules: any RuleProviding, scanner: any Scanning, cleaner: any Cleaning, home: URL) {
+    init(rules: any RuleProviding, scanner: any Scanning, cleaner: any Cleaning, home: URL,
+         discoverers: [any Discovering] = []) {
         self.rules = rules; self.scanner = scanner; self.cleaner = cleaner; self.home = home
+        self.discoverers = discoverers
         self.disk = scanner.diskUsage()
         self.dryRunDefault = UserDefaults.standard.bool(forKey: "dryRunDefault")
         self.showFullDiskCard = !UserDefaults.standard.bool(forKey: "fullDiskCardDismissed")
@@ -94,6 +98,14 @@ final class AppModel {
             items.append(item)
             items.sort { $0.bytes > $1.bytes }
         }
+        for d in discoverers {
+            for await item in d.discover(home: home) {
+                if Task.isCancelled { return }
+                guard item.bytes > 0 else { continue }
+                items.append(item)
+                items.sort { $0.bytes > $1.bytes }
+            }
+        }
         if Task.isCancelled { return }
         scanProgressCount = rulesTotal
         selectRecommended()
@@ -110,6 +122,7 @@ final class AppModel {
             let before = scanner.diskUsage().free
             let result = await cleaner.clean(chosen, dryRun: dryRun, home: home)
             outcomes = result
+            lastTrashed = result.flatMap(\.trashed)
             let reported = result.filter(\.success).reduce(Int64(0)) { $0 + $1.bytesFreed }
             refreshDisk()
             let delta = disk.free - before
