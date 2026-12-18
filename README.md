@@ -1,5 +1,16 @@
 # Tidy
 
+[![CI](https://github.com/ndriyo/Tidy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ndriyo/Tidy/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/ndriyo/Tidy/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/ndriyo/Tidy/actions/workflows/github-code-scanning/codeql)
+[![Release build](https://img.shields.io/github/actions/workflow/status/ndriyo/Tidy/release.yml?label=release%20build)](https://github.com/ndriyo/Tidy/actions/workflows/release.yml)
+[![Signed & notarized](https://img.shields.io/badge/Apple-signed%20%26%20notarized-black?logo=apple)](https://github.com/ndriyo/Tidy/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/ndriyo/Tidy?sort=semver)](https://github.com/ndriyo/Tidy/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ndriyo/Tidy/total)](https://github.com/ndriyo/Tidy/releases)
+<br>
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue?logo=apple)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A free, open-source storage cleaner for macOS. Tidy finds things that are safe to remove (caches, logs, old developer leftovers), shows you exactly what and how much, and only acts on what you approve.
 
 - Native SwiftUI app, macOS 14+
@@ -14,7 +25,7 @@ Get the latest `Tidy-<version>.dmg` from [Releases](https://github.com/ndriyo/Ti
 
 ## Status
 
-Early release (v0.1.x). What works today:
+Early release (v0.1.x). See [CHANGELOG.md](CHANGELOG.md) for what changed in each version. What works today:
 
 - Guided Home, Review and Done flow with a storage ring, category cards, search and sort
 - 25 cleanup rules plus automatic discovery of large files and `node_modules` folders
