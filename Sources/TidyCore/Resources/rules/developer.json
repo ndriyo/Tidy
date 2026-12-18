@@ -1,0 +1,234 @@
+[
+  {
+    "id": "npm-cache",
+    "title": "npm cache",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/.npm/_cacache"
+    ],
+    "action": {
+      "command": {
+        "_0": "npm",
+        "_1": [
+          "cache",
+          "clean",
+          "--force"
+        ]
+      }
+    },
+    "summary": "Downloaded JavaScript packages kept for faster installs.",
+    "impact": "Future installs may take longer while packages download again.",
+    "regenerates": true,
+    "detectCommand": "npm"
+  },
+  {
+    "id": "homebrew-cleanup",
+    "title": "Homebrew old downloads",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/Homebrew"
+    ],
+    "action": {
+      "command": {
+        "_0": "brew",
+        "_1": [
+          "cleanup",
+          "--prune=all"
+        ]
+      }
+    },
+    "summary": "Old versions and downloads left behind by Homebrew.",
+    "impact": "Frees space from outdated installs. Current apps and tools keep working.",
+    "regenerates": true,
+    "detectCommand": "brew"
+  },
+  {
+    "id": "nuget-cache",
+    "title": "NuGet package cache",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/.nuget/packages"
+    ],
+    "action": {
+      "command": {
+        "_0": "dotnet",
+        "_1": [
+          "nuget",
+          "locals",
+          "all",
+          "--clear"
+        ]
+      }
+    },
+    "summary": "Downloaded .NET packages kept for reuse.",
+    "impact": "Projects download their packages again the next time they build.",
+    "regenerates": true,
+    "detectCommand": "dotnet"
+  },
+  {
+    "id": "pub-cache",
+    "title": "Dart and Flutter package cache",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/.pub-cache"
+    ],
+    "action": {
+      "command": {
+        "_0": "dart",
+        "_1": [
+          "pub",
+          "cache",
+          "clean",
+          "-f"
+        ]
+      }
+    },
+    "summary": "Downloaded Dart and Flutter packages.",
+    "impact": "Projects download their packages again the next time you build.",
+    "regenerates": true,
+    "detectCommand": "dart"
+  },
+  {
+    "id": "cocoapods-cache",
+    "title": "CocoaPods cache",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/CocoaPods"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Downloaded iOS and Mac library sources.",
+    "impact": "They download again the next time a project needs them.",
+    "regenerates": true,
+    "detectCommand": "pod"
+  },
+  {
+    "id": "node-gyp-cache",
+    "title": "node-gyp cache",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/node-gyp"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Build files for compiling Node.js add-ons.",
+    "impact": "They download again when a package needs to compile.",
+    "regenerates": true,
+    "detectCommand": "node"
+  },
+  {
+    "id": "playwright-browsers",
+    "title": "Playwright test browsers",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/ms-playwright"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Browsers downloaded for automated website testing.",
+    "impact": "Playwright downloads them again the next time tests run.",
+    "regenerates": true,
+    "detectCommand": "npx"
+  },
+  {
+    "id": "xcode-device-support",
+    "title": "Xcode iOS device support files",
+    "category": "developer",
+    "risk": "checkFirst",
+    "paths": [
+      "~/Library/Developer/Xcode/iOS DeviceSupport"
+    ],
+    "action": {
+      "trash": {}
+    },
+    "summary": "Files Xcode saved when you plugged in an iPhone or iPad.",
+    "impact": "Xcode recreates them the next time you connect a device, which can take several minutes.",
+    "regenerates": true,
+    "detectCommand": "xcodebuild"
+  },
+  {
+    "id": "xcode-derived-data",
+    "title": "Xcode build files",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Developer/Xcode/DerivedData"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Temporary files created while building apps in Xcode.",
+    "impact": "Your next build takes longer while Xcode rebuilds them. Your source code is not touched.",
+    "regenerates": true,
+    "detectCommand": "xcodebuild",
+    "requiresQuit": "com.apple.dt.Xcode"
+  },
+  {
+    "id": "xcode-unavailable-simulators",
+    "title": "Unavailable iOS simulators",
+    "category": "developer",
+    "risk": "safe",
+    "paths": [],
+    "action": {
+      "command": {
+        "_0": "xcrun",
+        "_1": [
+          "simctl",
+          "delete",
+          "unavailable"
+        ]
+      }
+    },
+    "summary": "Simulators for iOS versions that are no longer installed.",
+    "impact": "Only simulators that can no longer run are removed.",
+    "regenerates": false,
+    "detectCommand": "xcrun"
+  },
+  {
+    "id": "docker-prune",
+    "title": "Docker unused data",
+    "category": "developer",
+    "risk": "careful",
+    "paths": [],
+    "action": {
+      "command": {
+        "_0": "docker",
+        "_1": [
+          "system",
+          "prune",
+          "-f"
+        ]
+      }
+    },
+    "summary": "Stopped containers, unused networks and dangling images.",
+    "impact": "Stopped containers are deleted and images may need to download again. Volumes with your data are kept.",
+    "regenerates": false,
+    "detectCommand": "docker"
+  },
+  {
+    "id": "ollama-models",
+    "title": "Ollama AI models",
+    "category": "developer",
+    "risk": "careful",
+    "paths": [
+      "~/.ollama/models"
+    ],
+    "action": {
+      "trash": {}
+    },
+    "summary": "Large AI models downloaded for Ollama.",
+    "impact": "You will need to download any model again before using it.",
+    "regenerates": false,
+    "detectCommand": "ollama"
+  }
+]

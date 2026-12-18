@@ -1,0 +1,83 @@
+# Tidy
+
+A free, open-source storage cleaner for macOS. Tidy finds things that are safe to remove (caches, logs, old developer leftovers), shows you exactly what and how much, and only acts on what you approve.
+
+- Native SwiftUI app, macOS 14+
+- Fully offline: no network access, no accounts, **no telemetry**
+- Rules are plain JSON files, so the catalog is easy to audit and extend
+- Trash-first: nearly everything goes to the Trash so you can undo it
+- MIT licensed
+
+## Status
+
+Early release (v0.1.0). 25 cleanup rules, a Home → Review → Done flow, dry-run mode, and a safety guard around every deletion.
+
+Not yet implemented: the large-file finder (for example old screen recordings), unused-app detection, `node_modules` finder, Docker and simulator cleanup (these need command-only sizing), Undo history, and localization beyond English. Contributions welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Screenshots
+
+_Placeholder: add `docs/images/scan.png`, `review.png`, `done.png` here._
+
+## What Tidy cleans
+
+Defined entirely by the rule catalog in `Sources/TidyCore/Resources/rules/`. Categories: caches, logs, trash, downloads, large files, apps, developer tools (e.g. package-manager and build caches), mail attachments, and backups.
+
+Each rule has a risk level:
+
+| Risk | Meaning | Default |
+|------|---------|---------|
+| `safe` | Regenerates automatically | Preselected |
+| `checkFirst` | Your own files (e.g. Downloads) | Never preselected |
+| `careful` | May lose data | Hidden under "Advanced" |
+
+## What Tidy never touches
+
+- `/System`, `/usr`, `/bin`, `/sbin`, and other OS locations
+- Your whole `~/Library` (only specific, named subfolders via rules)
+- Documents, Desktop, Photos, iCloud Drive, or other personal data, unless you explicitly select them from a `checkFirst` rule
+- Anything outside the paths declared by a rule
+
+See [docs/SAFETY.md](docs/SAFETY.md) for the deny list and policies. Tidy is not a guarantee: deleting caches can slow the next launch of an app, and you are responsible for what you confirm. No warranty (see LICENSE).
+
+## Privacy
+
+Tidy makes no network connections, collects no analytics and sends nothing anywhere. Scanning reads file sizes only.
+
+## Build from source
+
+You only need the Xcode **Command Line Tools** (`xcode-select --install`), not full Xcode.
+
+```sh
+swift build            # debug build
+swift test             # run tests
+swift run Tidy         # launch from the terminal
+
+Scripts/make-icon.sh   # optional: placeholder app icon
+Scripts/build-app.sh   # produces dist/Tidy.app and dist/Tidy-<version>.zip
+```
+
+`build-app.sh` builds a universal (arm64 + x86_64) binary when possible, ad-hoc signs it with hardened runtime, and bundles the rules resource bundle in `Contents/Resources`. For Developer ID signing and notarization:
+
+```sh
+SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+NOTARY_PROFILE=my-notary-profile Scripts/build-app.sh
+```
+
+An ad-hoc signed build will trigger Gatekeeper; right-click the app and choose Open the first time.
+
+## Adding a rule
+
+Drop a JSON file in `Sources/TidyCore/Resources/rules/` and add a test. Full guide: [docs/ADDING_RULES.md](docs/ADDING_RULES.md). See also [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Roadmap
+
+- Large and old file finder
+- Duplicate finder
+- Leftover files from uninstalled apps
+- Scheduled reminders
+- Localization
+- Signed and notarized releases
+
+## License
+
+MIT, see [LICENSE](LICENSE).

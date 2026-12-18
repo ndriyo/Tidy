@@ -1,0 +1,142 @@
+[
+  {
+    "id": "spotify-cache",
+    "title": "Spotify cache",
+    "category": "caches",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/com.spotify.client"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Temporary songs and images Spotify saved to load faster.",
+    "impact": "Spotify may take a little longer to load at first, then rebuilds the cache. Your playlists and downloads are not touched.",
+    "regenerates": true,
+    "requiresQuit": "com.spotify.client"
+  },
+  {
+    "id": "chrome-cache",
+    "title": "Google Chrome cache",
+    "category": "caches",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/Google/Chrome"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Web page copies Chrome saved to load sites faster.",
+    "impact": "Websites may load slightly slower the first time you visit. Bookmarks, passwords and history are kept.",
+    "regenerates": true,
+    "requiresQuit": "com.google.Chrome"
+  },
+  {
+    "id": "adobe-caches",
+    "title": "Adobe cache files",
+    "category": "caches",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/Adobe",
+      "~/Library/Caches/com.adobe.*"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Temporary preview and media files from Adobe apps.",
+    "impact": "Adobe apps rebuild these when needed and may be slower on first open. Your projects are not affected.",
+    "regenerates": true
+  },
+  {
+    "id": "pip-cache",
+    "title": "Python pip cache",
+    "category": "caches",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/pip"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Downloaded Python packages kept for faster reinstalls.",
+    "impact": "Future Python package installs download again. Installed packages keep working.",
+    "regenerates": true
+  },
+  {
+    "id": "user-logs",
+    "title": "App log files",
+    "category": "logs",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Logs"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Diagnostic logs that apps write while running.",
+    "impact": "Only old troubleshooting records are removed. Apps create new logs as needed.",
+    "regenerates": true
+  },
+  {
+    "id": "empty-trash",
+    "title": "Trash",
+    "category": "trash",
+    "risk": "checkFirst",
+    "paths": [
+      "~/.Trash"
+    ],
+    "action": {
+      "emptyTrash": {}
+    },
+    "summary": "Items you already moved to the Trash.",
+    "impact": "Everything in the Trash is permanently deleted and cannot be recovered.",
+    "regenerates": false
+  },
+  {
+    "id": "downloads-installers",
+    "title": "Old installer files in Downloads",
+    "category": "downloads",
+    "risk": "checkFirst",
+    "paths": [
+      "~/Downloads/*.dmg",
+      "~/Downloads/*.pkg"
+    ],
+    "action": {
+      "trash": {}
+    },
+    "summary": "Disk images and installer packages you downloaded.",
+    "impact": "Files move to the Trash so you can put them back. You may need to download an app again to reinstall it.",
+    "regenerates": false
+  },
+  {
+    "id": "ios-device-backups",
+    "title": "iPhone and iPad backups",
+    "category": "backups",
+    "risk": "careful",
+    "paths": [
+      "~/Library/Application Support/MobileSync/Backup"
+    ],
+    "action": {
+      "trash": {}
+    },
+    "summary": "Backups of your iPhone or iPad made on this Mac.",
+    "impact": "If you delete these you cannot restore a device from them. Make sure your device is backed up elsewhere, such as iCloud.",
+    "regenerates": false
+  },
+  {
+    "id": "mail-attachments-cache",
+    "title": "Mail attachment previews",
+    "category": "mail",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Copies of attachments Mail opened from messages.",
+    "impact": "The original attachments stay in your email. Mail downloads them again if you open them.",
+    "regenerates": true,
+    "requiresQuit": "com.apple.mail"
+  }
+]

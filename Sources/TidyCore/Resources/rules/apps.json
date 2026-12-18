@@ -1,0 +1,69 @@
+[
+  {
+    "id": "slack-cache",
+    "title": "Slack cache",
+    "category": "apps",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Application Support/Slack/Cache",
+      "~/Library/Application Support/Slack/Code Cache"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Temporary files Slack saved to load faster.",
+    "impact": "Slack may open a little slower once. Messages stay in your account.",
+    "regenerates": true,
+    "requiresQuit": "com.tinyspeck.slackmacgap"
+  },
+  {
+    "id": "vscode-cache",
+    "title": "Visual Studio Code cache",
+    "category": "apps",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Application Support/Code/Cache",
+      "~/Library/Application Support/Code/CachedData"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Temporary files Visual Studio Code saved to start faster.",
+    "impact": "Code rebuilds them on next launch. Your settings and files are untouched.",
+    "regenerates": true,
+    "requiresQuit": "com.microsoft.VSCode"
+  },
+  {
+    "id": "discord-cache",
+    "title": "Discord cache",
+    "category": "apps",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Application Support/discord/Cache",
+      "~/Library/Application Support/discord/Code Cache"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Images and files Discord saved to load faster.",
+    "impact": "Discord may take a moment longer to show images at first.",
+    "regenerates": true,
+    "requiresQuit": "com.hnc.Discord"
+  },
+  {
+    "id": "safari-cache",
+    "title": "Safari cache",
+    "category": "caches",
+    "risk": "safe",
+    "paths": [
+      "~/Library/Caches/com.apple.Safari"
+    ],
+    "action": {
+      "delete": {}
+    },
+    "summary": "Web page copies Safari saved to load sites faster.",
+    "impact": "Sites may load slightly slower once. Bookmarks and history are kept.",
+    "regenerates": true,
+    "requiresQuit": "com.apple.Safari"
+  }
+]
