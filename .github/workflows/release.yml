@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag like v0.2.0 (matching the VERSION file) to build, sign, notarize
-# and attach Tidy-<version>.zip to the GitHub release for that tag.
+# and attach Tidy-<version>.dmg (plus a .zip) to the GitHub release for that tag.
 # Run manually (workflow_dispatch) to get a notarized build as a workflow
 # artifact without publishing a release.
 #
@@ -81,12 +81,16 @@ jobs:
         run: |
           spctl -a -vvv -t exec dist/Tidy.app
           xcrun stapler validate dist/Tidy.app
-          shasum -a 256 "dist/Tidy-${{ steps.version.outputs.version }}.zip" | tee dist/SHA256.txt
+          DMG="dist/Tidy-${{ steps.version.outputs.version }}.dmg"
+          spctl -a -vvv -t open --context context:primary-signature "$DMG"
+          xcrun stapler validate "$DMG"
+          ( cd dist && shasum -a 256 "Tidy-${{ steps.version.outputs.version }}.dmg" "Tidy-${{ steps.version.outputs.version }}.zip" | tee SHA256.txt )
 
       - uses: actions/upload-artifact@v4
         with:
           name: Tidy-${{ steps.version.outputs.version }}
           path: |
+            dist/Tidy-${{ steps.version.outputs.version }}.dmg
             dist/Tidy-${{ steps.version.outputs.version }}.zip
             dist/SHA256.txt
 
@@ -95,15 +99,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ZIP="dist/Tidy-${{ steps.version.outputs.version }}.zip"
-          SHA="$(cut -d' ' -f1 dist/SHA256.txt)"
+          V="${{ steps.version.outputs.version }}"
+          FILES=("dist/Tidy-$V.dmg" "dist/Tidy-$V.zip")
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+            gh release upload "$GITHUB_REF_NAME" "${FILES[@]}" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$ZIP" \
-              --title "Tidy ${{ steps.version.outputs.version }}" \
+            {
+              echo "## Install"
+              echo "1. Download \`Tidy-$V.dmg\` and open it."
+              echo "2. Drag **Tidy** onto the **Applications** folder."
+              echo "3. Open Tidy from Applications. It is signed with a Developer ID and notarized by Apple, so it opens without Gatekeeper warnings."
+              echo
+              echo "\`Tidy-$V.zip\` contains the same app for scripted installs."
+              echo
+              echo "## SHA-256"
+              echo '```'
+              cat dist/SHA256.txt
+              echo '```'
+            } > "$RUNNER_TEMP/notes.md"
+            gh release create "$GITHUB_REF_NAME" "${FILES[@]}" \
+              --title "Tidy $V" \
               --generate-notes \
-              --notes "Signed with a Developer ID and notarized by Apple. SHA-256 of the zip: \`$SHA\`"
+              --notes-file "$RUNNER_TEMP/notes.md"
           fi
 
       - name: Remove temporary keychain
