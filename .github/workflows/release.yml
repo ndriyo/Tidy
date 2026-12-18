@@ -1,0 +1,110 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching the VERSION file) to build, sign, notarize
+# and attach Tidy-<version>.zip to the GitHub release for that tag.
+# Run manually (workflow_dispatch) to get a notarized build as a workflow
+# artifact without publishing a release.
+#
+# Required repository secrets:
+#   MACOS_CERT_P12       base64 of the Developer ID Application .p12 (cert + private key)
+#   MACOS_CERT_PASSWORD  password of that .p12
+#   APPLE_ID             Apple ID email of the developer account
+#   APPLE_TEAM_ID        Apple developer team ID
+#   APPLE_APP_PASSWORD   app-specific password for that Apple ID (for notarytool)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      KEYCHAIN: ${{ runner.temp }}/signing.keychain-db
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$v" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION ($v). Tag must be v$v."
+            exit 1
+          fi
+
+      - name: Test
+        run: swift test
+
+      - name: Import signing certificate
+        env:
+          P12_BASE64: ${{ secrets.MACOS_CERT_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          P12="$RUNNER_TEMP/cert.p12"
+          echo "$P12_BASE64" | base64 --decode > "$P12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$P12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm -f "$P12"
+          # Developer ID intermediate CA, so the identity validates.
+          curl -fsSL -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" \
+            https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$KEYCHAIN" || true
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
+      - name: Build, sign and notarize
+        env:
+          SIGN_IDENTITY: Developer ID Application
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: Scripts/build-app.sh
+
+      - name: Verify Gatekeeper
+        run: |
+          spctl -a -vvv -t exec dist/Tidy.app
+          xcrun stapler validate dist/Tidy.app
+          shasum -a 256 "dist/Tidy-${{ steps.version.outputs.version }}.zip" | tee dist/SHA256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tidy-${{ steps.version.outputs.version }}
+          path: |
+            dist/Tidy-${{ steps.version.outputs.version }}.zip
+            dist/SHA256.txt
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ZIP="dist/Tidy-${{ steps.version.outputs.version }}.zip"
+          SHA="$(cut -d' ' -f1 dist/SHA256.txt)"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" \
+              --title "Tidy ${{ steps.version.outputs.version }}" \
+              --generate-notes \
+              --notes "Signed with a Developer ID and notarized by Apple. SHA-256 of the zip: \`$SHA\`"
+          fi
+
+      - name: Remove temporary keychain
+        if: always()
+        run: security delete-keychain "$KEYCHAIN" 2>/dev/null || true
