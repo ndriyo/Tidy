@@ -26,8 +26,10 @@ struct ConfirmSheet: View {
                     Label("Moved to the Trash: \(Fmt.bytes(trashBytes)) (you can put these back from the Trash).", systemImage: "trash")
                 }
                 if permBytes > 0 {
-                    Label("Removed for good: \(Fmt.bytes(permBytes)), mostly caches that rebuild automatically.",
-                          systemImage: "exclamationmark.circle").foregroundStyle(.orange)
+                    Label(
+                        "Removed for good: \(Fmt.bytes(permBytes)), mostly caches that rebuild automatically.",
+                        systemImage: "exclamationmark.circle"
+                    ).foregroundStyle(.orange)
                 }
                 if !quitApps.isEmpty {
                     Label("Please quit these apps first: \(quitApps.joined(separator: ", ")).", systemImage: "power")
@@ -70,7 +72,8 @@ struct ConfirmSheet: View {
                     .accessibilityHint(String(localized: "Closes this window without changing anything"))
                     .accessibilityIdentifier("confirmCancelButton")
                 Button(role: dryRun ? nil : .destructive) {
-                    dismiss(); model.clean(dryRun: dryRun)
+                    dismiss()
+                    model.clean(dryRun: dryRun)
                 } label: {
                     Text(dryRun ? String(localized: "Preview") : String(localized: "Clean \(Fmt.bytes(model.selectedBytes))"))
                         .padding(.horizontal, 0)
@@ -78,10 +81,16 @@ struct ConfirmSheet: View {
                 .buttonStyle(.plain).foregroundStyle(.white)
                 .padding(.horizontal, 20).padding(.vertical, 9)
                 .background(dryRun ? Theme.accent : Color.red, in: Capsule()).keyboardShortcut(.defaultAction)
-                .accessibilityLabel(dryRun ? String(localized: "Preview what would be cleaned")
-                                    : String(localized: "Clean \(Fmt.bytes(model.selectedBytes)), \(items.count) items"))
-                .accessibilityHint(dryRun ? String(localized: "Nothing will be changed")
-                                   : String(localized: "Moves or removes the selected items"))
+                .accessibilityLabel(
+                    dryRun
+                        ? String(localized: "Preview what would be cleaned")
+                        : String(localized: "Clean \(Fmt.bytes(model.selectedBytes)), \(items.count) items")
+                )
+                .accessibilityHint(
+                    dryRun
+                        ? String(localized: "Nothing will be changed")
+                        : String(localized: "Moves or removes the selected items")
+                )
                 .accessibilityIdentifier("confirmCleanButton")
             }
         }

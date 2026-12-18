@@ -1,6 +1,6 @@
-import SwiftUI
 import AppKit
 import Quartz
+import SwiftUI
 import TidyCore
 
 struct ItemDetailSheet: View {
@@ -31,10 +31,12 @@ struct ItemDetailSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     block("What is it?", "questionmark.circle", item.rule.summary)
                     block("If you remove it", "trash", item.rule.impact)
-                    block(item.rule.regenerates ? "It comes back" : "It does not come back",
-                          item.rule.regenerates ? "arrow.triangle.2.circlepath" : "exclamationmark.circle",
-                          item.rule.regenerates ? String(localized: "It is rebuilt automatically when needed.")
-                          : String(localized: "Once removed, it will not be recreated by itself."))
+                    block(
+                        item.rule.regenerates ? "It comes back" : "It does not come back",
+                        item.rule.regenerates ? "arrow.triangle.2.circlepath" : "exclamationmark.circle",
+                        item.rule.regenerates
+                            ? String(localized: "It is rebuilt automatically when needed.")
+                            : String(localized: "Once removed, it will not be recreated by itself."))
                     block("How it is removed", "gearshape", removalText)
                     if let q = item.rule.requiresQuit {
                         block("Quit first", "power", String(localized: "Close \(Fmt.appName(q)) before cleaning."))
@@ -46,7 +48,10 @@ struct ItemDetailSheet: View {
             }
         }
         .frame(width: 580, height: 520)
-        .task { entries = await ItemContents.load(paths: item.resolvedPaths); loading = false }
+        .task {
+            entries = await ItemContents.load(paths: item.resolvedPaths)
+            loading = false
+        }
     }
 
     private var removalText: String {
@@ -72,7 +77,10 @@ struct ItemDetailSheet: View {
         Text("The biggest items first. Nothing here is changed by looking.")
             .font(.caption).foregroundStyle(.secondary)
         if loading {
-            HStack { ProgressView().controlSize(.small); Text("Reading…").foregroundStyle(.secondary) }
+            HStack {
+                ProgressView().controlSize(.small)
+                Text("Reading…").foregroundStyle(.secondary)
+            }
         } else if entries.isEmpty {
             Text("Nothing to list, or Tidy isn't allowed to look inside.").foregroundStyle(.secondary)
         } else {
@@ -102,11 +110,17 @@ private struct EntryRow: View {
             }
             Text(Fmt.bytes(entry.bytes)).monospacedDigit().foregroundStyle(.secondary)
                 .frame(width: 80, alignment: .trailing)
-            Button { QuickLook.show(entry.url) } label: { Image(systemName: "eye") }
-                .buttonStyle(.borderless).help(String(localized: "Quick Look"))
-                .accessibilityLabel(String(localized: "Quick Look \(entry.name)"))
-                .accessibilityIdentifier("quickLook.\(entry.name)")
-            Button { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) } label: {
+            Button {
+                QuickLook.show(entry.url)
+            } label: {
+                Image(systemName: "eye")
+            }
+            .buttonStyle(.borderless).help(String(localized: "Quick Look"))
+            .accessibilityLabel(String(localized: "Quick Look \(entry.name)"))
+            .accessibilityIdentifier("quickLook.\(entry.name)")
+            Button {
+                NSWorkspace.shared.activateFileViewerSelecting([entry.url])
+            } label: {
                 Image(systemName: "magnifyingglass.circle")
             }
             .buttonStyle(.borderless).help(String(localized: "Reveal in Finder"))

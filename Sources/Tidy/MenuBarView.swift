@@ -23,12 +23,18 @@ struct MenuBarView: View {
                 }
                 Spacer(minLength: 0)
             }
-            Button { show() } label: { Text("Open Tidy").frame(maxWidth: .infinity) }.buttonStyle(.tidySecondary)
+            Button {
+                show()
+            } label: {
+                Text("Open Tidy").frame(maxWidth: .infinity)
+            }.buttonStyle(.tidySecondary)
                 .accessibilityLabel(String(localized: "Open Tidy window")).accessibilityIdentifier("menuOpen")
             Button {
                 show()
                 if model.phase == .home { model.startScan() }
-            } label: { Text("Scan now").frame(maxWidth: .infinity) }.buttonStyle(.tidySecondary)
+            } label: {
+                Text("Scan now").frame(maxWidth: .infinity)
+            }.buttonStyle(.tidySecondary)
                 .accessibilityLabel(String(localized: "Scan my Mac now"))
                 .accessibilityHint(String(localized: "Opens Tidy and looks for files you can remove. Nothing is deleted yet."))
                 .accessibilityIdentifier("menuScan")

@@ -24,7 +24,10 @@ public struct Scanner: Scanning {
                     while running < limit, addNext(&group) { running += 1 }
                     while let result = await group.next() {
                         if let item = result { continuation.yield(item) }
-                        if Task.isCancelled { group.cancelAll(); break }
+                        if Task.isCancelled {
+                            group.cancelAll()
+                            break
+                        }
                         if addNext(&group) {} else { running -= 1 }
                     }
                 }
@@ -63,7 +66,10 @@ public struct Scanner: Scanning {
         return ScanItem(rule: rule, bytes: bytes, resolvedPaths: paths)
     }
 
-    private struct Inode: Hashable { var dev: Int32; var ino: UInt64 }
+    private struct Inode: Hashable {
+        var dev: Int32
+        var ino: UInt64
+    }
 
     /// Total allocated bytes under the given roots, using fts(3) (no symlink following).
     static func allocatedSize(of roots: [URL]) -> Int64 {
@@ -73,7 +79,7 @@ public struct Scanner: Scanning {
             let cpath = strdup(root.path)
             defer { free(cpath) }
             var argv: [UnsafeMutablePointer<CChar>?] = [cpath, nil]
-            guard let fts = fts_open(&argv, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV_OFF, nil) else { continue }
+            guard let fts = fts_open(&argv, FTS_PHYSICAL | FTS_NOCHDIR | ftsCrossDevices, nil) else { continue }
             defer { fts_close(fts) }
             while let ent = fts_read(fts) {
                 if Task.isCancelled { return total }
@@ -94,4 +100,4 @@ public struct Scanner: Scanning {
     }
 }
 
-private let FTS_XDEV_OFF: Int32 = 0
+private let ftsCrossDevices: Int32 = 0

@@ -1,11 +1,16 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import TidyCore
 
 final class FakeProcessRunner: ProcessRunning, @unchecked Sendable {
     private let lock = NSLock()
     private var _calls: [(String, [String])] = []
-    var calls: [(String, [String])] { lock.lock(); defer { lock.unlock() }; return _calls }
+    var calls: [(String, [String])] {
+        lock.lock()
+        defer { lock.unlock() }
+        return _calls
+    }
     var result = ProcessResult(exitCode: 0)
     func run(executable: String, arguments: [String], environment: [String: String], timeout: TimeInterval) async throws -> ProcessResult {
         lock.withLock { _calls.append((executable, arguments)) }
@@ -16,10 +21,16 @@ final class FakeProcessRunner: ProcessRunning, @unchecked Sendable {
 final class TrashRecorder: @unchecked Sendable {
     private let lock = NSLock()
     private var _urls: [URL] = []
-    var urls: [URL] { lock.lock(); defer { lock.unlock() }; return _urls }
+    var urls: [URL] {
+        lock.lock()
+        defer { lock.unlock() }
+        return _urls
+    }
     /// Simulates the Trash by deleting. Never touches the real Trash.
     func trash(_ u: URL) throws {
-        lock.lock(); _urls.append(u); lock.unlock()
+        lock.lock()
+        _urls.append(u)
+        lock.unlock()
         try FileManager.default.removeItem(at: u)
     }
 }
@@ -35,8 +46,9 @@ final class CleanerTests {
     deinit { try? fm.removeItem(at: home) }
 
     func rule(_ id: String, _ paths: [String], _ action: ActionKind, quit: String? = nil) -> Rule {
-        Rule(id: id, title: id, category: .caches, risk: .safe, paths: paths, detectCommand: nil,
-             action: action, summary: "", impact: "", regenerates: true, requiresQuit: quit)
+        Rule(
+            id: id, title: id, category: .caches, risk: .safe, paths: paths, detectCommand: nil,
+            action: action, summary: "", impact: "", regenerates: true, requiresQuit: quit)
     }
     func file(_ rel: String, size: Int = 20000) -> URL {
         let u = home.appendingPathComponent(rel)
@@ -134,7 +146,8 @@ final class CleanerTests {
     }
 
     @Test func commandFailureExitCode() async {
-        let fake = FakeProcessRunner(); fake.result = ProcessResult(exitCode: 1)
+        let fake = FakeProcessRunner()
+        fake.result = ProcessResult(exitCode: 1)
         let ok = ScanItem(rule: rule("ok", [], .command("brew", ["cleanup"])), bytes: 0, resolvedPaths: [])
         let out = await cleaner(runner: fake).clean([ok], dryRun: false, home: home)
         #expect(!(out[0].success))

@@ -54,25 +54,36 @@ public struct SafetyGuard: SafetyChecking {
             "/System/Library/AssetsV2",
             h + "/Library/CloudStorage", h + "/Library/Mobile Documents", h + "/Library/Keychains",
         ]
-        let lexExact = exactDeny + [homeLexical, homeLexical + "/Library", homeLexical + "/Documents",
-                                    homeLexical + "/Desktop", homeLexical + "/Pictures",
-                                    homeLexical + "/Music", homeLexical + "/Movies"]
-        let lexTree = treeDeny + [homeLexical + "/Library/CloudStorage",
-                                  homeLexical + "/Library/Mobile Documents",
-                                  homeLexical + "/Library/Keychains"]
+        let lexExact =
+            exactDeny + [
+                homeLexical, homeLexical + "/Library", homeLexical + "/Documents",
+                homeLexical + "/Desktop", homeLexical + "/Pictures",
+                homeLexical + "/Music", homeLexical + "/Movies",
+            ]
+        let lexTree =
+            treeDeny + [
+                homeLexical + "/Library/CloudStorage",
+                homeLexical + "/Library/Mobile Documents",
+                homeLexical + "/Library/Keychains",
+            ]
         for p in [resolved, lexical] {
             if lexExact.contains(p) { throw SafetyError.denied(p) }
             for d in lexTree where Self.isInside(p, d) { throw SafetyError.denied(p) }
         }
 
         // Rule-declared roots.
-        struct Root { var lexical: String; var resolved: String; var strict: Bool }
+        struct Root {
+            var lexical: String
+            var resolved: String
+            var strict: Bool
+        }
         var roots: [Root] = []
         for declared in rule.paths {
             var comps = Self.expand(declared, home: home).split(separator: "/", omittingEmptySubsequences: true).map(String.init)
             var strict = false
             if let i = comps.firstIndex(where: { $0.contains("*") || $0.contains("?") || $0.contains("[") }) {
-                comps = Array(comps[..<i]); strict = true
+                comps = Array(comps[..<i])
+                strict = true
             }
             if comps.contains("..") { continue }
             let lex = "/" + comps.joined(separator: "/")

@@ -1,5 +1,5 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 import TidyCore
 
 enum LaunchOptions {
@@ -88,7 +88,11 @@ struct RootView: View {
 
     /// Scanning, review and cleaning share one screen; only changing stage swaps the view.
     private var stage: Int {
-        switch model.phase { case .home: 0; case .scanning, .review, .cleaning: 1; case .done: 2 }
+        switch model.phase {
+        case .home: 0
+        case .scanning, .review, .cleaning: 1
+        case .done: 2
+        }
     }
 
     private func runDemoIfNeeded() async {
@@ -96,7 +100,8 @@ struct RootView: View {
         demoStarted = true
         let d = LastScan.store
         d.set(Date().addingTimeInterval(-3 * 86400).timeIntervalSince1970, forKey: LastScan.dateKey)
-        d.set(25_000_000_000, forKey: LastScan.foundKey); d.set(12_000_000_000, forKey: LastScan.freedKey)
+        d.set(25_000_000_000, forKey: LastScan.foundKey)
+        d.set(12_000_000_000, forKey: LastScan.freedKey)
         switch screen {
         case "scanning": model.startScan()
         case "review", "cleaning", "done":

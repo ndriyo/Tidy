@@ -11,8 +11,8 @@ enum Mock {
     }
 }
 
-private let GB: Int64 = 1_000_000_000
-private let MB: Int64 = 1_000_000
+private let gb: Int64 = 1_000_000_000
+private let mb: Int64 = 1_000_000
 
 // Rule has no public memberwise init, so build it through its Codable form.
 private struct RuleSpec: Codable {
@@ -21,63 +21,79 @@ private struct RuleSpec: Codable {
     var regenerates: Bool, requiresQuit: String?
 }
 
-private func rule(_ id: String, _ title: String, _ cat: TidyCore.Category, _ risk: Risk, _ paths: [String],
-                  _ action: ActionKind, _ summary: String, _ impact: String,
-                  regen: Bool, quit: String? = nil) -> Rule {
-    let spec = RuleSpec(id: id, title: title, category: cat, risk: risk, paths: paths, detectCommand: nil,
-                        action: action, summary: summary, impact: impact, regenerates: regen, requiresQuit: quit)
+private func rule(
+    _ id: String, _ title: String, _ cat: TidyCore.Category, _ risk: Risk, _ paths: [String],
+    _ action: ActionKind, _ summary: String, _ impact: String,
+    regen: Bool, quit: String? = nil
+) -> Rule {
+    let spec = RuleSpec(
+        id: id, title: title, category: cat, risk: risk, paths: paths, detectCommand: nil,
+        action: action, summary: summary, impact: impact, regenerates: regen, requiresQuit: quit)
     let data = try! JSONEncoder().encode(spec)
     return try! JSONDecoder().decode(Rule.self, from: data)
 }
 
 private let mockSizes: [String: Int64] = [
-    "app-caches": 3_400 * MB, "playwright": 2_600 * MB, "npm-cache": 4_700 * MB,
-    "xcode-devicesupport": 5_200 * MB, "screen-recordings": 3_100 * MB, "logs": 724 * MB,
-    "trash": 1_900 * MB, "old-installers": 1_200 * MB, "mail-downloads": 860 * MB,
-    "unused-apps": 1_500 * MB, "docker": 6_800 * MB, "ios-backups": 9_400 * MB,
+    "app-caches": 3_400 * mb, "playwright": 2_600 * mb, "npm-cache": 4_700 * mb,
+    "xcode-devicesupport": 5_200 * mb, "screen-recordings": 3_100 * mb, "logs": 724 * mb,
+    "trash": 1_900 * mb, "old-installers": 1_200 * mb, "mail-downloads": 860 * mb,
+    "unused-apps": 1_500 * mb, "docker": 6_800 * mb, "ios-backups": 9_400 * mb,
 ]
 
 struct MockRuleProvider: RuleProviding {
     func loadRules() throws -> [Rule] {
         [
-            rule("app-caches", "App caches", .caches, .safe, ["~/Library/Caches/*"], .delete,
-                 "Temporary files your apps saved to run faster.",
-                 "Apps may open a little slower the first time afterwards.", regen: true),
-            rule("playwright", "Playwright browsers", .developer, .safe, ["~/Library/Caches/ms-playwright"], .delete,
-                 "Test browsers downloaded by developer tools.",
-                 "They are downloaded again if a tool needs them.", regen: true),
-            rule("npm-cache", "npm cache", .developer, .safe, ["~/.npm/_cacache"], .command("npm", ["cache", "clean", "--force"]),
-                 "Downloaded packages kept for faster installs.",
-                 "Future installs re-download what they need.", regen: true),
-            rule("xcode-devicesupport", "Xcode device support files", .developer, .safe,
-                 ["~/Library/Developer/Xcode/iOS DeviceSupport/*"], .trash,
-                 "Old iPhone/iPad debugging files from Xcode.",
-                 "Xcode recreates them when you connect a device.", regen: true),
-            rule("screen-recordings", "Screen recordings", .largeFiles, .checkFirst, ["~/Movies/Screen Recording*"], .trash,
-                 "Videos you recorded of your screen.",
-                 "These are your own files. They go to the Trash so you can recover them.", regen: false),
-            rule("logs", "Log files", .logs, .safe, ["~/Library/Logs/*"], .delete,
-                 "Diagnostic notes apps write as they run.",
-                 "Nothing you'd notice. Apps start fresh logs.", regen: true),
-            rule("trash", "Trash", .trash, .checkFirst, ["~/.Trash/*"], .emptyTrash,
-                 "Files you already threw away.",
-                 "Emptying the Trash cannot be undone.", regen: false),
-            rule("old-installers", "Old installers (.dmg, .pkg)", .downloads, .checkFirst, ["~/Downloads/*.dmg"], .trash,
-                 "Installer files left in Downloads.",
-                 "You can download them again from the app's website.", regen: false),
-            rule("mail-downloads", "Mail attachments already saved", .mail, .safe, ["~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads/*"], .trash,
-                 "Copies of attachments you opened from Mail.",
-                 "Mail can fetch them again from the server.", regen: true, quit: "com.apple.mail"),
-            rule("unused-apps", "Apps you haven't opened in a year", .apps, .checkFirst, ["/Applications/OldApp.app"], .trash,
-                 "Apps that haven't been used for a long time.",
-                 "You'd need to reinstall them to use them again.", regen: false),
-            rule("docker", "Docker images & containers", .developer, .careful, ["~/Library/Containers/com.docker.docker/Data"],
-                 .command("docker", ["system", "prune", "-a", "--volumes"]),
-                 "Everything Docker stored, including unused data volumes.",
-                 "Databases stored in Docker volumes are lost for good.", regen: false),
-            rule("ios-backups", "iPhone & iPad backups", .backups, .careful, ["~/Library/Application Support/MobileSync/Backup/*"], .trash,
-                 "Old backups of your devices made on this Mac.",
-                 "If your device breaks, you may not be able to restore from these.", regen: false),
+            rule(
+                "app-caches", "App caches", .caches, .safe, ["~/Library/Caches/*"], .delete,
+                "Temporary files your apps saved to run faster.",
+                "Apps may open a little slower the first time afterwards.", regen: true),
+            rule(
+                "playwright", "Playwright browsers", .developer, .safe, ["~/Library/Caches/ms-playwright"], .delete,
+                "Test browsers downloaded by developer tools.",
+                "They are downloaded again if a tool needs them.", regen: true),
+            rule(
+                "npm-cache", "npm cache", .developer, .safe, ["~/.npm/_cacache"], .command("npm", ["cache", "clean", "--force"]),
+                "Downloaded packages kept for faster installs.",
+                "Future installs re-download what they need.", regen: true),
+            rule(
+                "xcode-devicesupport", "Xcode device support files", .developer, .safe,
+                ["~/Library/Developer/Xcode/iOS DeviceSupport/*"], .trash,
+                "Old iPhone/iPad debugging files from Xcode.",
+                "Xcode recreates them when you connect a device.", regen: true),
+            rule(
+                "screen-recordings", "Screen recordings", .largeFiles, .checkFirst, ["~/Movies/Screen Recording*"], .trash,
+                "Videos you recorded of your screen.",
+                "These are your own files. They go to the Trash so you can recover them.", regen: false),
+            rule(
+                "logs", "Log files", .logs, .safe, ["~/Library/Logs/*"], .delete,
+                "Diagnostic notes apps write as they run.",
+                "Nothing you'd notice. Apps start fresh logs.", regen: true),
+            rule(
+                "trash", "Trash", .trash, .checkFirst, ["~/.Trash/*"], .emptyTrash,
+                "Files you already threw away.",
+                "Emptying the Trash cannot be undone.", regen: false),
+            rule(
+                "old-installers", "Old installers (.dmg, .pkg)", .downloads, .checkFirst, ["~/Downloads/*.dmg"], .trash,
+                "Installer files left in Downloads.",
+                "You can download them again from the app's website.", regen: false),
+            rule(
+                "mail-downloads", "Mail attachments already saved", .mail, .safe,
+                ["~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads/*"], .trash,
+                "Copies of attachments you opened from Mail.",
+                "Mail can fetch them again from the server.", regen: true, quit: "com.apple.mail"),
+            rule(
+                "unused-apps", "Apps you haven't opened in a year", .apps, .checkFirst, ["/Applications/OldApp.app"], .trash,
+                "Apps that haven't been used for a long time.",
+                "You'd need to reinstall them to use them again.", regen: false),
+            rule(
+                "docker", "Docker images & containers", .developer, .careful, ["~/Library/Containers/com.docker.docker/Data"],
+                .command("docker", ["system", "prune", "-a", "--volumes"]),
+                "Everything Docker stored, including unused data volumes.",
+                "Databases stored in Docker volumes are lost for good.", regen: false),
+            rule(
+                "ios-backups", "iPhone & iPad backups", .backups, .careful, ["~/Library/Application Support/MobileSync/Backup/*"], .trash,
+                "Old backups of your devices made on this Mac.",
+                "If your device breaks, you may not be able to restore from these.", regen: false),
         ]
     }
 }
@@ -89,7 +105,11 @@ struct MockScanner: Scanning {
                 for r in rules {
                     try? await Task.sleep(for: .milliseconds(350))
                     if Task.isCancelled { break }
-                    let paths = r.paths.map { URL(fileURLWithPath: NSString(string: $0).expandingTildeInPath.replacingOccurrences(of: "/Users/__home__", with: home.path)) }
+                    let paths = r.paths.map {
+                        URL(
+                            fileURLWithPath: NSString(string: $0).expandingTildeInPath.replacingOccurrences(
+                                of: "/Users/__home__", with: home.path))
+                    }
                     cont.yield(ScanItem(rule: r, bytes: mockSizes[r.id] ?? 0, resolvedPaths: paths))
                 }
                 cont.finish()
@@ -97,7 +117,7 @@ struct MockScanner: Scanning {
             cont.onTermination = { _ in task.cancel() }
         }
     }
-    func diskUsage() -> DiskUsage { DiskUsage(total: 228 * GB, used: 191 * GB) }
+    func diskUsage() -> DiskUsage { DiskUsage(total: 228 * gb, used: 191 * gb) }
 }
 
 struct MockCleaner: Cleaning {
@@ -106,11 +126,15 @@ struct MockCleaner: Cleaning {
         for item in items {
             try? await Task.sleep(for: .milliseconds(400))
             if item.rule.id == "mail-downloads" {
-                out.append(ItemOutcome(ruleID: item.rule.id, success: false, bytesFreed: 0,
-                                       message: "Mail is open. Quit Mail and try again."))
+                out.append(
+                    ItemOutcome(
+                        ruleID: item.rule.id, success: false, bytesFreed: 0,
+                        message: "Mail is open. Quit Mail and try again."))
             } else {
-                out.append(ItemOutcome(ruleID: item.rule.id, success: true, bytesFreed: item.bytes,
-                                       message: dryRun ? "Dry run: nothing changed." : nil))
+                out.append(
+                    ItemOutcome(
+                        ruleID: item.rule.id, success: true, bytesFreed: item.bytes,
+                        message: dryRun ? "Dry run: nothing changed." : nil))
             }
         }
         return out

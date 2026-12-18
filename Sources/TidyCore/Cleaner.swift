@@ -1,5 +1,5 @@
-import Foundation
 import AppKit
+import Foundation
 
 public struct Cleaner: Cleaning {
     public static let commandAllowlist: Set<String> = ["npm", "brew", "dotnet", "dart", "docker", "xcrun", "ollama", "pip3", "pod"]
@@ -21,8 +21,10 @@ public struct Cleaner: Cleaning {
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
         }
     ) {
-        self.safety = safety; self.runner = runner
-        self.isAppRunning = isAppRunning; self.trasher = trasher
+        self.safety = safety
+        self.runner = runner
+        self.isAppRunning = isAppRunning
+        self.trasher = trasher
     }
 
     public func clean(_ items: [ScanItem], dryRun: Bool, home: URL) async -> [ItemOutcome] {
@@ -73,18 +75,27 @@ public struct Cleaner: Cleaning {
         switch rule.action {
         case .trash:
             for u in targets where Self.exists(u) {
-                do { try trasher(u) } catch { errorMessage = error.localizedDescription; break }
+                do { try trasher(u) } catch {
+                    errorMessage = error.localizedDescription
+                    break
+                }
             }
         case .delete, .emptyTrash:
             for u in targets where Self.exists(u) {
-                do { try FileManager.default.removeItem(at: u) } catch { errorMessage = error.localizedDescription; break }
+                do { try FileManager.default.removeItem(at: u) } catch {
+                    errorMessage = error.localizedDescription
+                    break
+                }
             }
         case .command(let exe, let args):
             let env = ["PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"]
             do {
                 let r = try await runner.run(executable: exe, arguments: args, environment: env, timeout: Self.commandTimeout)
-                if r.timedOut { errorMessage = "\(exe) timed out" }
-                else if r.exitCode != 0 { errorMessage = "\(exe) exited with code \(r.exitCode)" }
+                if r.timedOut {
+                    errorMessage = "\(exe) timed out"
+                } else if r.exitCode != 0 {
+                    errorMessage = "\(exe) exited with code \(r.exitCode)"
+                }
             } catch { errorMessage = "\(error)" }
         }
 
@@ -99,14 +110,16 @@ public struct Cleaner: Cleaning {
     }
 
     static func allocatedSize(_ input: URL) -> Int64 {
-        let url = URL(fileURLWithPath: input.path)   // fresh URL: avoid cached resource values
+        let url = URL(fileURLWithPath: input.path)  // fresh URL: avoid cached resource values
         let keys: Set<URLResourceKey> = [.totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .isDirectoryKey]
         func size(_ u: URL) -> Int64 {
             let v = try? u.resourceValues(forKeys: keys)
             return Int64(v?.totalFileAllocatedSize ?? v?.fileAllocatedSize ?? 0)
         }
         var total = size(url)
-        if let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: Array(keys), options: [], errorHandler: { _, _ in true }) {
+        if let e = FileManager.default.enumerator(
+            at: url, includingPropertiesForKeys: Array(keys), options: [], errorHandler: { _, _ in true })
+        {
             for case let u as URL in e { total += size(u) }
         }
         return total

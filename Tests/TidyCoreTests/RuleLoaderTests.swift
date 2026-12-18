@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import TidyCore
 
 struct RuleLoaderTests {
@@ -9,10 +10,11 @@ struct RuleLoaderTests {
 
     private func json(_ id: String, detect: String? = nil) -> Data {
         let d = detect.map { ",\"detectCommand\":\"\($0)\"" } ?? ""
-        return Data("""
-        [{"id":"\(id)","title":"T","category":"caches","risk":"safe","paths":["~/Library/Caches/x"],
-        "action":{"delete":{}},"summary":"s","impact":"i","regenerates":true\(d)}]
-        """.utf8)
+        return Data(
+            """
+            [{"id":"\(id)","title":"T","category":"caches","risk":"safe","paths":["~/Library/Caches/x"],
+            "action":{"delete":{}},"summary":"s","impact":"i","regenerates":true\(d)}]
+            """.utf8)
     }
 
     @Test func bundledRulesDecode() throws {
@@ -56,8 +58,9 @@ struct RuleLoaderTests {
     }
 
     @Test func duplicateIDRejected() {
-        let loader = RuleLoader(source: { [("a.json", self.json("dup")), ("b.json", self.json("dup"))] },
-                                commandExists: { _ in true })
+        let loader = RuleLoader(
+            source: { [("a.json", self.json("dup")), ("b.json", self.json("dup"))] },
+            commandExists: { _ in true })
         #expect(throws: RuleLoaderError.duplicateID("dup")) { try loader.loadRules() }
     }
 

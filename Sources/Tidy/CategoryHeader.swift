@@ -18,16 +18,23 @@ struct CategoryHeader: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Button { setAll(state != 2) } label: {
+            Button {
+                setAll(state != 2)
+            } label: {
                 Image(systemName: state == 2 ? "checkmark.square.fill" : (state == 1 ? "minus.square.fill" : "square"))
                     .font(.title3)
                     .foregroundStyle(state == 0 ? Color.secondary : tint)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Select all in \(title), \(selectedCount) of \(items.count) selected"))
-            .accessibilityValue(state == 2 ? String(localized: "All selected")
-                                : (state == 1 ? String(localized: "Some selected") : String(localized: "None selected")))
-            .accessibilityHint(state == 2 ? String(localized: "Deselects every item in this group") : String(localized: "Selects every item in this group"))
+            .accessibilityValue(
+                state == 2
+                    ? String(localized: "All selected")
+                    : (state == 1 ? String(localized: "Some selected") : String(localized: "None selected"))
+            )
+            .accessibilityHint(
+                state == 2 ? String(localized: "Deselects every item in this group") : String(localized: "Selects every item in this group")
+            )
             .accessibilityIdentifier("categoryCheckbox.\(title)")
 
             Image(systemName: symbol).font(.title3).foregroundStyle(tint).frame(width: 24)
@@ -38,10 +45,14 @@ struct CategoryHeader: View {
                 .background(.quaternary, in: Capsule())
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
-                Text(selectedBytes == 0 ? String(localized: "None selected") : Fmt.bytes(selectedBytes)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text(selectedBytes == 0 ? String(localized: "None selected") : Fmt.bytes(selectedBytes)).font(
+                    .subheadline.weight(.semibold)
+                ).monospacedDigit()
                 Text("of \(Fmt.bytes(total))").font(.caption2).foregroundStyle(.secondary).monospacedDigit()
             }
-            Button { withAnimation(.snappy) { expanded.toggle() } } label: {
+            Button {
+                withAnimation(.snappy) { expanded.toggle() }
+            } label: {
                 Image(systemName: "chevron.right").rotationEffect(.degrees(expanded ? 90 : 0))
                     .foregroundStyle(.secondary).frame(width: 20, height: 20)
             }

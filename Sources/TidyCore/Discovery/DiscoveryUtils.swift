@@ -4,8 +4,11 @@ import Foundation
 enum DiscoveryUtils {
     /// Stable (cross-launch) 64-bit FNV-1a hash of a path, as 16 hex digits.
     static func pathHash(_ path: String) -> String {
-        var h: UInt64 = 0xcbf29ce484222325
-        for b in path.utf8 { h ^= UInt64(b); h = h &* 0x100000001b3 }
+        var h: UInt64 = 0xcbf2_9ce4_8422_2325
+        for b in path.utf8 {
+            h ^= UInt64(b)
+            h = h &* 0x100_0000_01b3
+        }
         let s = String(h, radix: 16)
         return String(repeating: "0", count: 16 - s.count) + s
     }

@@ -9,9 +9,9 @@ public enum RuleLoaderError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .resourcesNotFound: return "Rule catalog folder \"rules\" was not found in the app bundle."
-        case let .decodeFailed(file, reason): return "Could not read rule file \(file): \(reason)"
-        case let .duplicateID(id): return "Duplicate rule id \"\(id)\"."
-        case let .invalidRule(id, reason): return "Invalid rule \"\(id)\": \(reason)"
+        case .decodeFailed(let file, let reason): return "Could not read rule file \(file): \(reason)"
+        case .duplicateID(let id): return "Duplicate rule id \"\(id)\"."
+        case .invalidRule(let id, let reason): return "Invalid rule \"\(id)\": \(reason)"
         }
     }
 }
@@ -25,8 +25,10 @@ public struct RuleLoader: RuleProviding {
     private let source: FileSource
     private let commandExists: CommandLookup
 
-    public init(source: @escaping FileSource = RuleLoader.bundledFiles,
-                commandExists: @escaping CommandLookup = RuleLoader.defaultCommandExists) {
+    public init(
+        source: @escaping FileSource = RuleLoader.bundledFiles,
+        commandExists: @escaping CommandLookup = RuleLoader.defaultCommandExists
+    ) {
         self.source = source
         self.commandExists = commandExists
     }
@@ -37,8 +39,9 @@ public struct RuleLoader: RuleProviding {
         let decoder = JSONDecoder()
         for file in try source().sorted(by: { $0.name < $1.name }) {
             let rules: [Rule]
-            do { rules = try decoder.decode([Rule].self, from: file.data) }
-            catch { throw RuleLoaderError.decodeFailed(file: file.name, reason: String(describing: error)) }
+            do { rules = try decoder.decode([Rule].self, from: file.data) } catch {
+                throw RuleLoaderError.decodeFailed(file: file.name, reason: String(describing: error))
+            }
             for rule in rules {
                 try Self.validate(rule)
                 guard seen.insert(rule.id).inserted else { throw RuleLoaderError.duplicateID(rule.id) }

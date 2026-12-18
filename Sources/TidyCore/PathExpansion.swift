@@ -4,8 +4,7 @@ import Foundation
 public enum PathExpansion {
     public static func expand(_ pattern: String, home: URL) -> [URL] {
         var p = pattern
-        if p == "~" { p = home.path }
-        else if p.hasPrefix("~/") { p = home.path + "/" + p.dropFirst(2) }
+        if p == "~" { p = home.path } else if p.hasPrefix("~/") { p = home.path + "/" + p.dropFirst(2) }
         guard p.hasPrefix("/") else { return [] }
         let comps = p.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
         var current: [String] = ["/"]

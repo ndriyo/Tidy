@@ -47,18 +47,26 @@ struct ItemRow: View {
             }
             Spacer(minLength: 8)
             Text(Fmt.bytes(item.bytes)).font(.title3.weight(.semibold)).monospacedDigit()
-            Button { showDetail = true } label: { Image(systemName: "info.circle").font(.title3) }
-                .buttonStyle(.borderless)
-                .help(String(localized: "See what's inside"))
-                .accessibilityLabel(String(localized: "Details about \(item.rule.title)"))
-                .accessibilityHint(String(localized: "Shows what is inside and what happens if you remove it"))
-                .accessibilityIdentifier("info.\(item.rule.id)")
+            Button {
+                showDetail = true
+            } label: {
+                Image(systemName: "info.circle").font(.title3)
+            }
+            .buttonStyle(.borderless)
+            .help(String(localized: "See what's inside"))
+            .accessibilityLabel(String(localized: "Details about \(item.rule.title)"))
+            .accessibilityHint(String(localized: "Shows what is inside and what happens if you remove it"))
+            .accessibilityIdentifier("info.\(item.rule.id)")
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(selected ? Theme.accent.opacity(0.10) : Theme.cardFill))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .strokeBorder(selected ? Theme.accent.opacity(0.5) : (hovering ? Theme.accent.opacity(0.35) : Theme.cardStroke)))
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(selected ? Theme.accent.opacity(0.10) : Theme.cardFill)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(selected ? Theme.accent.opacity(0.5) : (hovering ? Theme.accent.opacity(0.35) : Theme.cardStroke))
+        )
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { model.toggle(item) }
