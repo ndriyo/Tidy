@@ -25,14 +25,19 @@ struct ReviewView: View {
     // MARK: Data
     private func visible(_ list: [ScanItem]) -> [ScanItem] {
         let q = search.trimmingCharacters(in: .whitespaces)
-        let f = q.isEmpty ? list : list.filter {
-            $0.rule.title.localizedCaseInsensitiveContains(q) || $0.rule.summary.localizedCaseInsensitiveContains(q)
-        }
-        return sortBySize ? f.sorted { $0.bytes > $1.bytes } : f.sorted { $0.rule.title.localizedCompare($1.rule.title) == .orderedAscending }
+        let f =
+            q.isEmpty
+            ? list
+            : list.filter {
+                $0.rule.title.localizedCaseInsensitiveContains(q) || $0.rule.summary.localizedCaseInsensitiveContains(q)
+            }
+        return sortBySize
+            ? f.sorted { $0.bytes > $1.bytes } : f.sorted { $0.rule.title.localizedCompare($1.rule.title) == .orderedAscending }
     }
     private var groups: [(TidyCore.Category, [ScanItem])] {
         TidyCore.Category.allCases.compactMap { cat in
-            let l = visible(model.items(in: cat)); return l.isEmpty ? nil : (cat, l)
+            let l = visible(model.items(in: cat))
+            return l.isEmpty ? nil : (cat, l)
         }
         .sorted { a, b in
             sortBySize ? a.1.reduce(0) { $0 + $1.bytes } > b.1.reduce(0) { $0 + $1.bytes } : a.0.title < b.0.title
@@ -89,10 +94,14 @@ struct ReviewView: View {
                     .accessibilityLabel(String(localized: "Search items"))
                     .accessibilityIdentifier("searchField")
                 if !search.isEmpty {
-                    Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
-                        .buttonStyle(.plain).foregroundStyle(.secondary)
-                        .accessibilityLabel(String(localized: "Clear search"))
-                        .accessibilityIdentifier("clearSearchButton")
+                    Button {
+                        search = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                    }
+                    .buttonStyle(.plain).foregroundStyle(.secondary)
+                    .accessibilityLabel(String(localized: "Clear search"))
+                    .accessibilityIdentifier("clearSearchButton")
                 }
             }
             .padding(.horizontal, 8).padding(.vertical, 5)
@@ -120,11 +129,14 @@ struct ReviewView: View {
     }
 
     private func section(_ title: String, _ symbol: String, _ list: [ScanItem], tint: Color, key: String) -> some View {
-        let isOpen = Binding<Bool>(get: { !collapsed.contains(key) || !search.isEmpty },
-                                   set: { if $0 { collapsed.remove(key) } else { collapsed.insert(key) } })
+        let isOpen = Binding<Bool>(
+            get: { !collapsed.contains(key) || !search.isEmpty },
+            set: { if $0 { collapsed.remove(key) } else { collapsed.insert(key) } })
         return VStack(spacing: 6) {
-            CategoryHeader(title: title, symbol: symbol, items: list, selection: model.selection,
-                           expanded: isOpen, tint: tint) { on in
+            CategoryHeader(
+                title: title, symbol: symbol, items: list, selection: model.selection,
+                expanded: isOpen, tint: tint
+            ) { on in
                 for i in list where model.selection.contains(i.id) != on { model.toggle(i) }
             }
             if isOpen.wrappedValue {
@@ -138,7 +150,9 @@ struct ReviewView: View {
         let list = visible(model.carefulItems)
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Button { withAnimation(.snappy) { showAdvanced.toggle() } } label: {
+                Button {
+                    withAnimation(.snappy) { showAdvanced.toggle() }
+                } label: {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
                         Text("Advanced").font(.headline)
@@ -154,11 +168,13 @@ struct ReviewView: View {
                 .accessibilityHint(showAdvanced ? String(localized: "Collapse") : String(localized: "Expand"))
                 .accessibilityIdentifier("advancedToggle")
                 if showAdvanced || !search.isEmpty {
-                    Label("Careful: these can lose data that can't be recreated. None are selected for you. Only continue if you know what they are.",
-                          systemImage: "exclamationmark.triangle")
-                        .font(.callout).foregroundStyle(.red)
-                        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                    Label(
+                        "Careful: these can lose data that can't be recreated. None are selected for you. Only continue if you know what they are.",
+                        systemImage: "exclamationmark.triangle"
+                    )
+                    .font(.callout).foregroundStyle(.red)
+                    .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
                     ForEach(list) { ItemRow(item: $0) }
                 }
             }
@@ -179,7 +195,9 @@ struct ReviewView: View {
                 }
             }
             Spacer()
-            Button { showConfirm = true } label: {
+            Button {
+                showConfirm = true
+            } label: {
                 Label("Free up \(Fmt.bytes(model.selectedBytes))", systemImage: "sparkles")
                     .font(.title3.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 2)
             }
@@ -187,9 +205,16 @@ struct ReviewView: View {
             .disabled(none || model.phase != .review)
             .keyboardShortcut(.defaultAction)
             .help(none ? String(localized: "Select at least one item first") : "")
-            .accessibilityLabel(none ? String(localized: "Free up space")
-                                : String(localized: "Free up \(Fmt.bytes(model.selectedBytes)) from \(model.selection.count) items"))
-            .accessibilityHint(none ? String(localized: "Select at least one item first") : String(localized: "Shows a summary to review before anything happens"))
+            .accessibilityLabel(
+                none
+                    ? String(localized: "Free up space")
+                    : String(localized: "Free up \(Fmt.bytes(model.selectedBytes)) from \(model.selection.count) items")
+            )
+            .accessibilityHint(
+                none
+                    ? String(localized: "Select at least one item first")
+                    : String(localized: "Shows a summary to review before anything happens")
+            )
             .accessibilityIdentifier("freeUpButton")
         }
         .padding(.horizontal, 20).padding(.vertical, 12)

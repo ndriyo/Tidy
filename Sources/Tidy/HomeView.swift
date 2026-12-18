@@ -6,7 +6,9 @@ enum LastScan {
     static let dateKey = "lastScanDate", foundKey = "lastScanFound", freedKey = "lastScanFreed"
     static func recordScan(found: Int64) {
         let d = store
-        d.set(Date().timeIntervalSince1970, forKey: dateKey); d.set(found, forKey: foundKey); d.set(0, forKey: freedKey)
+        d.set(Date().timeIntervalSince1970, forKey: dateKey)
+        d.set(found, forKey: foundKey)
+        d.set(0, forKey: freedKey)
     }
     static func recordFreed(_ bytes: Int64) { store.set(bytes, forKey: freedKey) }
 }
@@ -63,7 +65,9 @@ struct HomeView: View {
                     stat(String(localized: "Total"), Fmt.bytes(model.disk.total))
                 }
                 if let err = model.errorMessage { Text(err).foregroundStyle(Theme.danger) }
-                Button { model.startScan() } label: {
+                Button {
+                    model.startScan()
+                } label: {
                     Label("Scan my Mac", systemImage: "magnifyingglass")
                 }
                 .buttonStyle(.tidyPrimary)
@@ -90,7 +94,9 @@ struct HomeView: View {
     private var trustRow: some View {
         HStack(alignment: .top, spacing: Theme.Space.m) {
             trust("wifi.slash", String(localized: "Works offline"), String(localized: "Nothing ever leaves your Mac."))
-            trust("eye", String(localized: "Clear about it"), String(localized: "Each item says if it goes to the Trash or is removed for good."))
+            trust(
+                "eye", String(localized: "Clear about it"),
+                String(localized: "Each item says if it goes to the Trash or is removed for good."))
             trust("checklist", String(localized: "You choose"), String(localized: "Nothing goes unless you tick it."))
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -117,8 +123,12 @@ struct HomeView: View {
         VStack(spacing: Theme.Space.xs) {
             if lastDate > 0 {
                 let when = Date(timeIntervalSince1970: lastDate).formatted(.relative(presentation: .named))
-                let found = Fmt.bytes(Int64(lastFound)), freed = Fmt.bytes(Int64(lastFreed))
-                Label(lastFreed > 0 ? String(localized: "Last scan: \(found) found, \(freed) freed, \(when)") : String(localized: "Last scan: \(found) found, \(when)"), systemImage: "clock")
+                let found = Fmt.bytes(Int64(lastFound))
+                let freed = Fmt.bytes(Int64(lastFreed))
+                Label(
+                    lastFreed > 0
+                        ? String(localized: "Last scan: \(found) found, \(freed) freed, \(when)")
+                        : String(localized: "Last scan: \(found) found, \(when)"), systemImage: "clock")
             } else {
                 Label("You haven't scanned yet. Your first scan takes about a minute.", systemImage: "clock")
             }

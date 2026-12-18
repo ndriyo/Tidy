@@ -4,7 +4,8 @@ public struct ProcessResult: Sendable, Equatable {
     public var exitCode: Int32
     public var timedOut: Bool
     public init(exitCode: Int32, timedOut: Bool = false) {
-        self.exitCode = exitCode; self.timedOut = timedOut
+        self.exitCode = exitCode
+        self.timedOut = timedOut
     }
 }
 
@@ -20,7 +21,9 @@ public struct ProcessRunnerError: Error, Sendable, Equatable, CustomStringConver
 public struct SystemProcessRunner: ProcessRunning {
     public init() {}
 
-    public func run(executable: String, arguments: [String], environment: [String: String], timeout: TimeInterval) async throws -> ProcessResult {
+    public func run(executable: String, arguments: [String], environment: [String: String], timeout: TimeInterval) async throws
+        -> ProcessResult
+    {
         let path = environment["PATH"] ?? ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin"
         guard let exe = Self.locate(executable, in: path) else {
             throw ProcessRunnerError(description: "\(executable) was not found")
@@ -39,7 +42,8 @@ public struct SystemProcessRunner: ProcessRunning {
                 let sem = DispatchSemaphore(value: 0)
                 p.terminationHandler = { _ in sem.signal() }
                 do { try p.run() } catch {
-                    cont.resume(throwing: error); return
+                    cont.resume(throwing: error)
+                    return
                 }
                 if sem.wait(timeout: .now() + timeout) == .timedOut {
                     p.terminate()

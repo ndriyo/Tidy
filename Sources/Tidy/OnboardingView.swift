@@ -4,14 +4,30 @@ struct OnboardingView: View {
     var finish: () -> Void
     @Local private var page = 0
 
-    private struct Page { let symbol: String; let title: String; let body: String }
+    private struct Page {
+        let symbol: String
+        let title: String
+        let body: String
+    }
     private let pages: [Page] = [
-        Page(symbol: "sparkles", title: String(localized: "Welcome to Tidy"),
-             body: String(localized: "Tidy looks for things your Mac doesn't need, like old caches, logs and forgotten downloads, and shows you how much space you could get back.")),
-        Page(symbol: "hand.tap", title: String(localized: "You stay in control"),
-             body: String(localized: "Nothing is removed until you say so. Some things go to the Trash first, so you can put them back from Finder; others are removed for good, and Tidy always tells you which. Tidy works offline and never sends anything anywhere.")),
-        Page(symbol: "hand.raised", title: String(localized: "See a little more (optional)"),
-             body: String(localized: "macOS hides some folders, like Mail and Safari data, unless you allow Full Disk Access. Tidy works fine without it, it just finds a bit less. You can change this later in Settings.")),
+        Page(
+            symbol: "sparkles", title: String(localized: "Welcome to Tidy"),
+            body: String(
+                localized:
+                    "Tidy looks for things your Mac doesn't need, like old caches, logs and forgotten downloads, and shows you how much space you could get back."
+            )),
+        Page(
+            symbol: "hand.tap", title: String(localized: "You stay in control"),
+            body: String(
+                localized:
+                    "Nothing is removed until you say so. Some things go to the Trash first, so you can put them back from Finder; others are removed for good, and Tidy always tells you which. Tidy works offline and never sends anything anywhere."
+            )),
+        Page(
+            symbol: "hand.raised", title: String(localized: "See a little more (optional)"),
+            body: String(
+                localized:
+                    "macOS hides some folders, like Mail and Safari data, unless you allow Full Disk Access. Tidy works fine without it, it just finds a bit less. You can change this later in Settings."
+            )),
     ]
 
     var body: some View {
@@ -46,11 +62,14 @@ struct OnboardingView: View {
                         .accessibilityIdentifier("onboardingSkip")
                     Spacer()
                     if page == pages.count - 1 {
-                        Button("Open Privacy Settings") { FullDiskAccess.openSettings(); finish() }
-                            .buttonStyle(.tidySecondary)
-                            .accessibilityLabel(String(localized: "Open Privacy Settings"))
-                            .accessibilityHint(String(localized: "Opens System Settings so you can allow Full Disk Access"))
-                            .accessibilityIdentifier("onboardingPrivacy")
+                        Button("Open Privacy Settings") {
+                            FullDiskAccess.openSettings()
+                            finish()
+                        }
+                        .buttonStyle(.tidySecondary)
+                        .accessibilityLabel(String(localized: "Open Privacy Settings"))
+                        .accessibilityHint(String(localized: "Opens System Settings so you can allow Full Disk Access"))
+                        .accessibilityIdentifier("onboardingPrivacy")
                         Button("Get started") { finish() }.buttonStyle(.tidyPrimary)
                             .keyboardShortcut(.defaultAction)
                             .accessibilityLabel(String(localized: "Get started"))

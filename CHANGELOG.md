@@ -12,7 +12,11 @@ All notable changes to Tidy are listed here. The format follows
 - OpenSSF Scorecard analysis of the repository, with a README badge.
 
 ### Changed
-- Workflows run with least-privilege token permissions.
+- Workflows run with least-privilege token permissions; all GitHub Actions
+  are pinned to commit SHAs and kept current by Dependabot.
+- CI treats compiler warnings as errors, reports TidyCore test coverage in
+  the job summary, and checks formatting with `swift format`.
+- Codebase formatted with `swift format` (no behaviour change).
 
 ## [0.1.2] - 2026-12-18
 

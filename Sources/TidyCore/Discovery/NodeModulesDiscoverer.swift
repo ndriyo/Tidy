@@ -12,12 +12,18 @@ public struct NodeModulesDiscoverer: Discovering {
     static let skippedTopLevel: Set<String> = ["Library", "Movies", "Music", "Pictures", "Public", "Applications", "Downloads"]
     static let markerFiles = ["package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb"]
 
-    public init(maxDepth: Int = 6, recencyDays: Int = 14, maxItems: Int = 30,
-                minimumBytes: Int64 = 5_000_000,
-                now: @escaping @Sendable () -> Date = { Date() },
-                safety: SafetyChecking = SafetyGuard()) {
-        self.maxDepth = maxDepth; self.recencyDays = recencyDays; self.maxItems = maxItems
-        self.minimumBytes = minimumBytes; self.now = now; self.safety = safety
+    public init(
+        maxDepth: Int = 6, recencyDays: Int = 14, maxItems: Int = 30,
+        minimumBytes: Int64 = 5_000_000,
+        now: @escaping @Sendable () -> Date = { Date() },
+        safety: SafetyChecking = SafetyGuard()
+    ) {
+        self.maxDepth = maxDepth
+        self.recencyDays = recencyDays
+        self.maxItems = maxItems
+        self.minimumBytes = minimumBytes
+        self.now = now
+        self.safety = safety
     }
 
     public func discover(home: URL) -> AsyncStream<ScanItem> {
@@ -68,14 +74,17 @@ public struct NodeModulesDiscoverer: Discovering {
     private func walk(_ dir: URL, depth: Int, found: inout [URL]) {
         if Task.isCancelled || depth > maxDepth { return }
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey]
-        guard let children = try? FileManager.default.contentsOfDirectory(
-            at: dir, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else { return }
+        guard
+            let children = try? FileManager.default.contentsOfDirectory(
+                at: dir, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])
+        else { return }
         // A package.json next to node_modules marks a real project.
         let hasNM = children.contains { $0.lastPathComponent == "node_modules" }
         for child in children.sorted(by: { $0.path < $1.path }) {
             let name = child.lastPathComponent
             guard let v = try? child.resourceValues(forKeys: Set(keys)),
-                  v.isDirectory == true, v.isSymbolicLink != true else { continue }
+                v.isDirectory == true, v.isSymbolicLink != true
+            else { continue }
             if name == "node_modules" {
                 if hasNM, FileManager.default.fileExists(atPath: dir.appendingPathComponent("package.json").path) {
                     found.append(child)

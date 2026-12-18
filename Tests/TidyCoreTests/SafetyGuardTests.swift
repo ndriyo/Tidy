@@ -1,9 +1,13 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import TidyCore
 
 func thrownError(_ f: () throws -> Void) -> Error? {
-    do { try f(); return nil } catch { return error }
+    do {
+        try f()
+        return nil
+    } catch { return error }
 }
 
 final class SafetyGuardTests {
@@ -18,8 +22,9 @@ final class SafetyGuardTests {
     deinit { try? FileManager.default.removeItem(at: home) }
 
     func rule(_ paths: [String]) -> Rule {
-        Rule(id: "r", title: "t", category: .caches, risk: .safe, paths: paths, detectCommand: nil,
-             action: .delete, summary: "", impact: "", regenerates: true, requiresQuit: nil)
+        Rule(
+            id: "r", title: "t", category: .caches, risk: .safe, paths: paths, detectCommand: nil,
+            action: .delete, summary: "", impact: "", regenerates: true, requiresQuit: nil)
     }
     func mk(_ rel: String) -> URL {
         let u = home.appendingPathComponent(rel)
@@ -40,15 +45,19 @@ final class SafetyGuardTests {
     }
 
     @Test func denyList() {
-        let denied = ["Documents", "Desktop", "Pictures", "Music", "Movies", "Library",
-                      "Library/CloudStorage", "Library/CloudStorage/x", "Library/Mobile Documents",
-                      "Library/Keychains", ""]
+        let denied = [
+            "Documents", "Desktop", "Pictures", "Music", "Movies", "Library",
+            "Library/CloudStorage", "Library/CloudStorage/x", "Library/Mobile Documents",
+            "Library/Keychains", "",
+        ]
         for d in denied {
             let u = d.isEmpty ? home : mk(d)
             #expect(thrownError { try guardian.validate(u, for: rule(["~"]), home: home) } != nil, Comment(rawValue: d))
         }
-        for p in ["/", "/System", "/System/Library/AssetsV2", "/usr", "/usr/local", "/bin", "/sbin",
-                  "/private/var/db", "/Library", "/Applications"] {
+        for p in [
+            "/", "/System", "/System/Library/AssetsV2", "/usr", "/usr/local", "/bin", "/sbin",
+            "/private/var/db", "/Library", "/Applications",
+        ] {
             #expect(thrownError { try guardian.validate(URL(fileURLWithPath: p), for: rule([p]), home: home) } != nil, Comment(rawValue: p))
         }
     }
@@ -75,7 +84,10 @@ final class SafetyGuardTests {
         let link = root.appendingPathComponent("link")
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: outside)
         let e = thrownError { try guardian.validate(link, for: rule(["~/Library/Caches/foo"]), home: home) }
-        guard case .symlinkEscape? = e as? SafetyError else { Issue.record("got \(String(describing: e))"); return }
+        guard case .symlinkEscape? = e as? SafetyError else {
+            Issue.record("got \(String(describing: e))")
+            return
+        }
     }
 
     @Test func symlinkToDeniedDir() throws {
@@ -89,6 +101,9 @@ final class SafetyGuardTests {
     @Test func outsideHome() {
         let u = FileManager.default.temporaryDirectory.appendingPathComponent("elsewhere")
         let e = thrownError { try guardian.validate(u, for: rule(["~/Library/Caches/foo"]), home: home) }
-        guard case .outsideAllowedRoots? = e as? SafetyError else { Issue.record("got \(String(describing: e))"); return }
+        guard case .outsideAllowedRoots? = e as? SafetyError else {
+            Issue.record("got \(String(describing: e))")
+            return
+        }
     }
 }

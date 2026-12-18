@@ -9,7 +9,18 @@ jobs:
   build-test:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: swift --version
-      - run: swift build
-      - run: swift test
+      - name: Build (warnings are errors)
+        run: swift build -Xswiftc -warnings-as-errors
+      - name: Test with coverage
+        run: swift test --enable-code-coverage
+      - name: Coverage summary
+        run: python3 Scripts/coverage.py "$(swift test --show-codecov-path)" >> "$GITHUB_STEP_SUMMARY"
+
+  format:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: swift format lint
+        run: swift format lint --strict --recursive --parallel Sources Tests Package.swift

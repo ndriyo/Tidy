@@ -1,5 +1,5 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 import TidyCore
 
 private enum DoneStyle {
@@ -10,7 +10,10 @@ private enum DoneStyle {
 /// Number that counts up smoothly when its value changes.
 private struct CountingBytes: View, @preconcurrency Animatable {
     var value: Double
-    var animatableData: Double { get { value } set { value = newValue } }
+    var animatableData: Double {
+        get { value }
+        set { value = newValue }
+    }
     var body: some View {
         Text(Fmt.bytes(Int64(value))).monospacedDigit()
     }
@@ -49,8 +52,9 @@ struct DoneView: View {
         let names = mustQuitNames
         if names.isEmpty { return String(localized: "\(y) skipped") }
         let list = ListFormatter.localizedString(byJoining: names)
-        return names.count == 1 ? String(localized: "\(y) skipped: \(list) needs to be closed")
-                                : String(localized: "\(y) skipped: \(list) need to be closed")
+        return names.count == 1
+            ? String(localized: "\(y) skipped: \(list) needs to be closed")
+            : String(localized: "\(y) skipped: \(list) need to be closed")
     }
 
     var body: some View {
@@ -98,8 +102,10 @@ struct DoneView: View {
                 .font(.title3).foregroundStyle(.secondary)
             CountingBytes(value: shown)
                 .font(.system(size: 54, weight: .bold, design: .rounded))
-                .accessibilityLabel(dry ? Text("Would free \(Fmt.bytes(previewTotal))\(failed.isEmpty ? "" : ", " + skippedNote)")
-                                        : Text("Freed \(Fmt.bytes(model.freedBytes))"))
+                .accessibilityLabel(
+                    dry
+                        ? Text("Would free \(Fmt.bytes(previewTotal))\(failed.isEmpty ? "" : ", " + skippedNote)")
+                        : Text("Freed \(Fmt.bytes(model.freedBytes))"))
             if dry {
                 if !failed.isEmpty {
                     Text("(\(skippedNote))").foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -197,7 +203,9 @@ struct DoneView: View {
     private var actions: some View {
         VStack(spacing: 10) {
             if dry {
-                Button { model.backToReview() } label: {
+                Button {
+                    model.backToReview()
+                } label: {
                     Text("Clean for real").fontWeight(.semibold).foregroundStyle(.white)
                         .frame(width: 240).padding(.vertical, 8)
                         .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10))
@@ -205,7 +213,9 @@ struct DoneView: View {
                 .buttonStyle(.plain)
                 .keyboardShortcut(.defaultAction)
             } else {
-                Button { model.reset() } label: {
+                Button {
+                    model.reset()
+                } label: {
                     Text("Done").fontWeight(.semibold).foregroundStyle(.white)
                         .frame(width: 240).padding(.vertical, 8)
                         .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10))

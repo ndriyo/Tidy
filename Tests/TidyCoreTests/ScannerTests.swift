@@ -1,7 +1,7 @@
-import Testing
 import Foundation
-@testable import TidyCore
+import Testing
 
+@testable import TidyCore
 
 final class ScannerTests {
     let home: URL
@@ -19,8 +19,9 @@ final class ScannerTests {
     }
 
     func rule(_ id: String, _ paths: [String], action: ActionKind = .trash) -> Rule {
-        Rule(id: id, title: id, category: .caches, risk: .safe, paths: paths, detectCommand: nil,
-             action: action, summary: "", impact: "", regenerates: true, requiresQuit: nil)
+        Rule(
+            id: id, title: id, category: .caches, risk: .safe, paths: paths, detectCommand: nil,
+            action: action, summary: "", impact: "", regenerates: true, requiresQuit: nil)
     }
 
     func run(_ rules: [Rule]) async -> [String: ScanItem] {

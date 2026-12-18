@@ -16,9 +16,12 @@ struct StorageRing: View {
             Circle().stroke(Color.primary.opacity(0.08), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: shown)
-                .stroke(AngularGradient(colors: [color.opacity(0.6), color], center: .center,
-                                        startAngle: .degrees(0), endAngle: .degrees(360 * max(shown, 0.01))),
-                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(
+                    AngularGradient(
+                        colors: [color.opacity(0.6), color], center: .center,
+                        startAngle: .degrees(0), endAngle: .degrees(360 * max(shown, 0.01))),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                )
                 .rotationEffect(.degrees(-90))
                 .shadow(color: color.opacity(0.35), radius: 6)
             if showLabels {
@@ -33,6 +36,7 @@ struct StorageRing: View {
         .onChange(of: fraction) { _, new in withAnimation(.easeOut(duration: 0.6)) { shown = new } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Disk usage"))
-        .accessibilityValue(String(localized: "\(Fmt.bytes(disk.used)) of \(Fmt.bytes(disk.total)) used, \(Fmt.bytes(disk.free)) available"))
+        .accessibilityValue(
+            String(localized: "\(Fmt.bytes(disk.used)) of \(Fmt.bytes(disk.total)) used, \(Fmt.bytes(disk.free)) available"))
     }
 }

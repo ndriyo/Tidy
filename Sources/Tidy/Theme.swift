@@ -1,5 +1,5 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 
 /// Tidy's design system: one brand accent, semantic risk colours, spacing, radii and shared styles.
 enum Theme {
@@ -7,20 +7,24 @@ enum Theme {
     static func dynamic(light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light })
     }
-    static let accent = dynamic(light: NSColor(red: 0.00, green: 0.60, blue: 0.60, alpha: 1),
-                                dark: NSColor(red: 0.20, green: 0.78, blue: 0.74, alpha: 1))
-    static let accentDeep = dynamic(light: NSColor(red: 0.00, green: 0.45, blue: 0.50, alpha: 1),
-                                    dark: NSColor(red: 0.07, green: 0.58, blue: 0.60, alpha: 1))
+    static let accent = dynamic(
+        light: NSColor(red: 0.00, green: 0.60, blue: 0.60, alpha: 1),
+        dark: NSColor(red: 0.20, green: 0.78, blue: 0.74, alpha: 1))
+    static let accentDeep = dynamic(
+        light: NSColor(red: 0.00, green: 0.45, blue: 0.50, alpha: 1),
+        dark: NSColor(red: 0.07, green: 0.58, blue: 0.60, alpha: 1))
     static let safe = Color.green
     static let checkFirst = Color.orange
     static let careful = Color.red
     static let warning = Color.orange
     static let danger = Color.red
 
-    static let cardFill = dynamic(light: NSColor.white.withAlphaComponent(0.85),
-                                  dark: NSColor.white.withAlphaComponent(0.06))
-    static let cardStroke = dynamic(light: NSColor.black.withAlphaComponent(0.07),
-                                    dark: NSColor.white.withAlphaComponent(0.10))
+    static let cardFill = dynamic(
+        light: NSColor.white.withAlphaComponent(0.85),
+        dark: NSColor.white.withAlphaComponent(0.06))
+    static let cardStroke = dynamic(
+        light: NSColor.black.withAlphaComponent(0.07),
+        dark: NSColor.white.withAlphaComponent(0.10))
 
     static var brandGradient: LinearGradient {
         LinearGradient(colors: [accent, accentDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -48,10 +52,12 @@ struct TidyBackground: View {
     var body: some View {
         ZStack {
             Color(nsColor: .windowBackgroundColor)
-            RadialGradient(colors: [Theme.accent.opacity(0.14), .clear],
-                           center: .topLeading, startRadius: 0, endRadius: 520)
-            RadialGradient(colors: [Theme.accent.opacity(0.07), .clear],
-                           center: .bottomTrailing, startRadius: 0, endRadius: 480)
+            RadialGradient(
+                colors: [Theme.accent.opacity(0.14), .clear],
+                center: .topLeading, startRadius: 0, endRadius: 520)
+            RadialGradient(
+                colors: [Theme.accent.opacity(0.07), .clear],
+                center: .bottomTrailing, startRadius: 0, endRadius: 480)
         }
         .ignoresSafeArea()
     }

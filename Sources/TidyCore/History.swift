@@ -5,7 +5,9 @@ public struct HistoryItem: Codable, Sendable, Equatable {
     public var bytes: Int64
     public var success: Bool
     public init(title: String, bytes: Int64, success: Bool) {
-        self.title = title; self.bytes = bytes; self.success = success
+        self.title = title
+        self.bytes = bytes
+        self.success = success
     }
 }
 
@@ -15,9 +17,14 @@ public struct HistoryRun: Codable, Sendable, Equatable, Identifiable {
     public var bytesFreed: Int64
     public var items: [HistoryItem]
     public var isDryRun: Bool
-    public init(id: UUID = UUID(), date: Date = Date(), bytesFreed: Int64, items: [HistoryItem],
-                isDryRun: Bool = false) {
-        self.id = id; self.date = date; self.bytesFreed = bytesFreed; self.items = items
+    public init(
+        id: UUID = UUID(), date: Date = Date(), bytesFreed: Int64, items: [HistoryItem],
+        isDryRun: Bool = false
+    ) {
+        self.id = id
+        self.date = date
+        self.bytesFreed = bytesFreed
+        self.items = items
         self.isDryRun = isDryRun
     }
 
@@ -51,7 +58,8 @@ public struct HistoryStore: Sendable {
     /// Newest first.
     public func load() -> [HistoryRun] {
         guard let data = try? Data(contentsOf: fileURL) else { return [] }
-        let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
         return (try? dec.decode([HistoryRun].self, from: data)) ?? []
     }
 
@@ -65,7 +73,8 @@ public struct HistoryStore: Sendable {
     }
 
     private func save(_ runs: [HistoryRun]) {
-        let enc = JSONEncoder(); enc.dateEncodingStrategy = .iso8601
+        let enc = JSONEncoder()
+        enc.dateEncodingStrategy = .iso8601
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         try? FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let data = try? enc.encode(runs) { try? data.write(to: fileURL, options: .atomic) }

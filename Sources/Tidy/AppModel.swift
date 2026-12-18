@@ -1,5 +1,5 @@
-import SwiftUI
 import Observation
+import SwiftUI
 import TidyCore
 
 @MainActor
@@ -35,9 +35,14 @@ final class AppModel {
 
     private var scanTask: Task<Void, Never>?
 
-    init(rules: any RuleProviding, scanner: any Scanning, cleaner: any Cleaning, home: URL,
-         discoverers: [any Discovering] = []) {
-        self.rules = rules; self.scanner = scanner; self.cleaner = cleaner; self.home = home
+    init(
+        rules: any RuleProviding, scanner: any Scanning, cleaner: any Cleaning, home: URL,
+        discoverers: [any Discovering] = []
+    ) {
+        self.rules = rules
+        self.scanner = scanner
+        self.cleaner = cleaner
+        self.home = home
         self.discoverers = discoverers
         self.disk = scanner.diskUsage()
         self.dryRunDefault = UserDefaults.standard.bool(forKey: "dryRunDefault")
@@ -76,7 +81,10 @@ final class AppModel {
     // MARK: Scan
     func startScan() {
         scanTask?.cancel()
-        items = []; selection = []; errorMessage = nil; scanProgressCount = 0
+        items = []
+        selection = []
+        errorMessage = nil
+        scanProgressCount = 0
         phase = .scanning
         refreshDisk()
         scanTask = Task { await runScan() }
@@ -148,7 +156,9 @@ final class AppModel {
 
     /// After a preview: go back to Review with the same items and selection so the user can clean for real.
     func backToReview() {
-        outcomes = []; freedBytes = 0; lastRunWasDry = false
+        outcomes = []
+        freedBytes = 0
+        lastRunWasDry = false
         phase = .review
     }
 
@@ -157,7 +167,10 @@ final class AppModel {
     }
 
     func reset() {
-        items = []; selection = []; outcomes = []; freedBytes = 0
+        items = []
+        selection = []
+        outcomes = []
+        freedBytes = 0
         refreshDisk()
         phase = .home
     }

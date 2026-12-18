@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import TidyCore
 
 final class DiscoveryTests {
@@ -46,7 +47,10 @@ final class DiscoveryTests {
         #expect(r.regenerates == false)
         #expect(r.summary.contains("video"))
         #expect(r.summary.contains("90 days ago"))
-        #expect(r.paths.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path } == [home.appendingPathComponent("Downloads/big.mov").resolvingSymlinksInPath().path])
+        #expect(
+            r.paths.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path } == [
+                home.appendingPathComponent("Downloads/big.mov").resolvingSymlinksInPath().path
+            ])
     }
 
     @Test func recentFilesExcluded() async throws {

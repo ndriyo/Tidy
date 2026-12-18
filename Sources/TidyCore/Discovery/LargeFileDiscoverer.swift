@@ -17,15 +17,20 @@ public struct LargeFileDiscoverer: Discovering {
     let now: @Sendable () -> Date
     let safety: SafetyChecking
 
-    public init(minimumBytes: Int64 = LargeFileDiscoverer.defaultMinimumBytes,
-                rootNames: [String] = LargeFileDiscoverer.defaultRootNames,
-                recencyDays: Int = 30,
-                maxItems: Int = 30,
-                now: @escaping @Sendable () -> Date = { Date() },
-                safety: SafetyChecking = SafetyGuard()) {
-        self.minimumBytes = minimumBytes; self.rootNames = rootNames
-        self.recencyDays = recencyDays; self.maxItems = maxItems
-        self.now = now; self.safety = safety
+    public init(
+        minimumBytes: Int64 = LargeFileDiscoverer.defaultMinimumBytes,
+        rootNames: [String] = LargeFileDiscoverer.defaultRootNames,
+        recencyDays: Int = 30,
+        maxItems: Int = 30,
+        now: @escaping @Sendable () -> Date = { Date() },
+        safety: SafetyChecking = SafetyGuard()
+    ) {
+        self.minimumBytes = minimumBytes
+        self.rootNames = rootNames
+        self.recencyDays = recencyDays
+        self.maxItems = maxItems
+        self.now = now
+        self.safety = safety
     }
 
     public func discover(home: URL) -> AsyncStream<ScanItem> {
@@ -43,16 +48,22 @@ public struct LargeFileDiscoverer: Discovering {
 
     // MARK: - Internals
 
-    struct Candidate { var url: URL; var bytes: Int64; var lastUsed: Date }
+    struct Candidate {
+        var url: URL
+        var bytes: Int64
+        var lastUsed: Date
+    }
 
     func findAll(home: URL) -> [ScanItem] {
         let current = now()
         let cutoff = current.addingTimeInterval(-Double(recencyDays) * 86_400)
         let homePath = home.standardized.path
         let excluded = [homePath + "/Library", homePath + "/Library/CloudStorage", homePath + "/Library/Mobile Documents"]
-        let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey, .isDirectoryKey, .isPackageKey,
-                                      .totalFileAllocatedSizeKey, .fileAllocatedSizeKey,
-                                      .contentModificationDateKey, .contentAccessDateKey]
+        let keys: [URLResourceKey] = [
+            .isRegularFileKey, .isSymbolicLinkKey, .isDirectoryKey, .isPackageKey,
+            .totalFileAllocatedSizeKey, .fileAllocatedSizeKey,
+            .contentModificationDateKey, .contentAccessDateKey,
+        ]
         let keySet = Set(keys)
         var found: [Candidate] = []
 
@@ -60,16 +71,21 @@ public struct LargeFileDiscoverer: Discovering {
             if Task.isCancelled { break }
             let root = home.appendingPathComponent(name)
             if DiscoveryUtils.isUnder(root.standardized.path, excluded) { continue }
-            guard let e = FileManager.default.enumerator(
-                at: root, includingPropertiesForKeys: keys,
-                options: [.skipsHiddenFiles, .skipsPackageDescendants],
-                errorHandler: { _, _ in true }) else { continue }
+            guard
+                let e = FileManager.default.enumerator(
+                    at: root, includingPropertiesForKeys: keys,
+                    options: [.skipsHiddenFiles, .skipsPackageDescendants],
+                    errorHandler: { _, _ in true })
+            else { continue }
             while let url = e.nextObject() as? URL {
                 if Task.isCancelled { break }
                 let path = url.standardized.path
                 guard let v = try? url.resourceValues(forKeys: keySet) else { continue }
                 if v.isDirectory == true {
-                    if Self.projectInternals.contains(url.lastPathComponent) { e.skipDescendants(); continue }
+                    if Self.projectInternals.contains(url.lastPathComponent) {
+                        e.skipDescendants()
+                        continue
+                    }
                     if DiscoveryUtils.isUnder(path, excluded) || v.isSymbolicLink == true { e.skipDescendants() }
                     continue
                 }
