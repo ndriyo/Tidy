@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import TidyCore
 
 struct ScanningView: View {
