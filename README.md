@@ -70,7 +70,7 @@ swift build            # debug build
 swift test             # run tests
 swift run Tidy         # launch from the terminal
 
-Scripts/make-icon.sh   # optional: placeholder app icon
+Scripts/make-icon.sh   # rebuild Scripts/AppIcon.icns from Scripts/icon/AppIcon-1024.png
 Scripts/build-app.sh   # produces dist/Tidy.app and dist/Tidy-<version>.zip
 ```
 
