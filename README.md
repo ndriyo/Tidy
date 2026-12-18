@@ -8,6 +8,10 @@ A free, open-source storage cleaner for macOS. Tidy finds things that are safe t
 - Always clear: every item says whether it is moved to the Trash (restore from Finder) or removed for good. Regenerating caches and logs are removed for good; your own files go to the Trash
 - MIT licensed
 
+## Download
+
+Get the latest `Tidy-<version>.zip` from [Releases](https://github.com/ndriyo/Tidy/releases), unzip it and move `Tidy.app` to Applications. Release builds are signed with a Developer ID and notarized by Apple, so they open without Gatekeeper warnings.
+
 ## Status
 
 Early release (v0.1.x). What works today:
@@ -18,7 +22,7 @@ Early release (v0.1.x). What works today:
 - Clear labels on every item (moved to the Trash, or removed for good) and a read-only history of past cleanups
 - Dry-run mode, a safety guard around every deletion, a menu-bar item, onboarding, light and dark mode
 
-Not yet implemented: unused-app detection, notarized releases and auto-update, and translations beyond English. Contributions welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Not yet implemented: unused-app detection, auto-update, and translations beyond English. Contributions welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Screenshots
 
@@ -77,7 +81,13 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 NOTARY_PROFILE=my-notary-profile Scripts/build-app.sh
 ```
 
-An ad-hoc signed build will trigger Gatekeeper; right-click the app and choose Open the first time.
+Instead of `NOTARY_PROFILE` you can pass `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` (an app-specific password). An ad-hoc signed build will trigger Gatekeeper; right-click the app and choose Open the first time.
+
+### Releasing
+
+1. Bump `VERSION` and merge to `main`.
+2. Push a matching tag: `git tag v0.2.0 && git push origin v0.2.0`.
+3. The [Release workflow](.github/workflows/release.yml) runs the tests, builds a universal app, signs and notarizes it, and attaches `Tidy-<version>.zip` to the GitHub release for that tag. The secrets it needs are listed at the top of the workflow file.
 
 ## Adding a rule
 
@@ -90,7 +100,7 @@ Drop a JSON file in `Sources/TidyCore/Resources/rules/` and add a test. Full gui
 - Leftover files from uninstalled apps
 - Scheduled reminders
 - Localization
-- Signed and notarized releases
+- Auto-update
 
 ## License
 

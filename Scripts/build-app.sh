@@ -5,6 +5,9 @@
 #   ARCHS          "arm64 x86_64" (default) or e.g. "arm64" for native-only
 #   SIGN_IDENTITY  Developer ID Application identity; default is ad-hoc ("-")
 #   NOTARY_PROFILE notarytool keychain profile; with SIGN_IDENTITY, notarizes+staples+zips
+#   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
+#                  alternative to NOTARY_PROFILE (e.g. in CI): Apple ID, team ID and
+#                  app-specific password passed straight to notarytool
 #   HARDENED       1 (default) enables hardened runtime
 #   OUT_DIR        output dir (default: dist)
 set -euo pipefail
@@ -92,10 +95,16 @@ fi
 codesign --verify --deep --strict --verbose=2 "$APP"
 
 ZIP="$OUT_DIR/Tidy-$VERSION.zip"
-if [ -n "${SIGN_IDENTITY:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
+NOTARY_AUTH=()
+if [ -n "${NOTARY_PROFILE:-}" ]; then
+  NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
+elif [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_PASSWORD:-}" ]; then
+  NOTARY_AUTH=(--apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD")
+fi
+if [ -n "${SIGN_IDENTITY:-}" ] && [ ${#NOTARY_AUTH[@]} -gt 0 ]; then
   echo "==> Notarizing"
   ditto -c -k --keepParent "$APP" "$OUT_DIR/Tidy-notarize.zip"
-  xcrun notarytool submit "$OUT_DIR/Tidy-notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+  xcrun notarytool submit "$OUT_DIR/Tidy-notarize.zip" "${NOTARY_AUTH[@]}" --wait
   xcrun stapler staple "$APP"
   rm -f "$OUT_DIR/Tidy-notarize.zip"
   ditto -c -k --keepParent "$APP" "$ZIP"
