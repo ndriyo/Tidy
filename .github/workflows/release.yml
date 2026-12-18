@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -28,6 +28,10 @@ jobs:
   release:
     runs-on: macos-latest
     timeout-minutes: 45
+    permissions:
+      contents: write      # create the release and upload files
+      id-token: write      # sign build provenance
+      attestations: write  # store build provenance
     steps:
       - uses: actions/checkout@v4
 
@@ -86,6 +90,13 @@ jobs:
           xcrun stapler validate "$DMG"
           ( cd dist && shasum -a 256 "Tidy-${{ steps.version.outputs.version }}.dmg" "Tidy-${{ steps.version.outputs.version }}.zip" | tee SHA256.txt )
 
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: |
+            dist/Tidy-${{ steps.version.outputs.version }}.dmg
+            dist/Tidy-${{ steps.version.outputs.version }}.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: Tidy-${{ steps.version.outputs.version }}
@@ -111,6 +122,12 @@ jobs:
               echo "3. Open Tidy from Applications. It is signed with a Developer ID and notarized by Apple, so it opens without Gatekeeper warnings."
               echo
               echo "\`Tidy-$V.zip\` contains the same app for scripted installs."
+              echo
+              echo "## Verify"
+              echo "Both files carry a build provenance attestation tying them to this repository and commit:"
+              echo '```sh'
+              echo "gh attestation verify Tidy-$V.dmg --repo ndriyo/Tidy"
+              echo '```'
               echo
               echo "## SHA-256"
               echo '```'
