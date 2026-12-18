@@ -28,10 +28,11 @@ jobs:
   release:
     runs-on: macos-latest
     timeout-minutes: 45
-    env:
-      KEYCHAIN: ${{ runner.temp }}/signing.keychain-db
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set keychain path
+        run: echo "KEYCHAIN=$RUNNER_TEMP/signing.keychain-db" >> "$GITHUB_ENV"
 
       - name: Read version
         id: version
