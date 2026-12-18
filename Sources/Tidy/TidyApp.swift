@@ -69,6 +69,8 @@ struct RootView: View {
             .transition(.opacity.combined(with: .scale(scale: 0.98)))
             .id(stage)
 
+            if model.phase == .cleaning { CleaningOverlay().transition(.opacity) }
+
             if showOnboarding && model.phase == .home {
                 OnboardingView { withAnimation(.smooth) { onboardingDone = true } }
                     .transition(.opacity)
@@ -92,7 +94,7 @@ struct RootView: View {
     private func runDemoIfNeeded() async {
         guard LaunchOptions.mock, !demoStarted, let screen = LaunchOptions.screen else { return }
         demoStarted = true
-        let d = UserDefaults.standard
+        let d = LastScan.store
         d.set(Date().addingTimeInterval(-3 * 86400).timeIntervalSince1970, forKey: LastScan.dateKey)
         d.set(25_000_000_000, forKey: LastScan.foundKey); d.set(12_000_000_000, forKey: LastScan.freedKey)
         switch screen {

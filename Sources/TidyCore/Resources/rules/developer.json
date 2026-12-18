@@ -177,7 +177,7 @@
     "id": "xcode-unavailable-simulators",
     "title": "Unavailable iOS simulators",
     "category": "developer",
-    "risk": "safe",
+    "risk": "checkFirst",
     "paths": [
       "~/Library/Developer/CoreSimulator/Devices"
     ],

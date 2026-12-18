@@ -90,10 +90,10 @@ struct DoneView: View {
 
     private var previewBanner: some View {
         HStack(spacing: 10) {
-            Image(systemName: "info.circle.fill").foregroundStyle(.blue)
+            Image(systemName: "info.circle.fill").foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Preview only, nothing was changed").fontWeight(.semibold)
-                Text("Turn off preview in Settings, then clean for real when you're ready.")
+                Text("Happy with the list? Go back, untick Dry run, and clean for real.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)

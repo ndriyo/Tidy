@@ -9,7 +9,7 @@ struct ConfirmSheet: View {
     private var items: [ScanItem] { model.selectedItems }
     private var trashBytes: Int64 { items.filter { !$0.rule.action.isPermanent }.reduce(0) { $0 + $1.bytes } }
     private var permBytes: Int64 { items.filter { $0.rule.action.isPermanent }.reduce(0) { $0 + $1.bytes } }
-    private var quitApps: [String] { Array(Set(items.compactMap(\.rule.requiresQuit))).sorted() }
+    private var quitApps: [String] { Array(Set(items.compactMap(\.rule.requiresQuit))).map(Fmt.appName).sorted() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

@@ -34,7 +34,7 @@ struct ItemDetailSheet: View {
                           : String(localized: "Once removed, it will not be recreated by itself."))
                     block("How it is removed", "gearshape", item.rule.action.wording)
                     if let q = item.rule.requiresQuit {
-                        block("Quit first", "power", String(localized: "Close \(q) before cleaning."))
+                        block("Quit first", "power", String(localized: "Close \(Fmt.appName(q)) before cleaning."))
                     }
                     Divider()
                     contents
@@ -42,7 +42,7 @@ struct ItemDetailSheet: View {
                 .padding(20)
             }
         }
-        .frame(width: 580, height: 640)
+        .frame(width: 580, height: 520)
         .task { entries = await ItemContents.load(paths: item.resolvedPaths); loading = false }
     }
 

@@ -2,19 +2,20 @@ import SwiftUI
 import TidyCore
 
 enum LastScan {
+    static var store: UserDefaults { LaunchOptions.mock ? (UserDefaults(suiteName: "org.tidy.Tidy.mock") ?? .standard) : .standard }
     static let dateKey = "lastScanDate", foundKey = "lastScanFound", freedKey = "lastScanFreed"
     static func recordScan(found: Int64) {
-        let d = UserDefaults.standard
+        let d = store
         d.set(Date().timeIntervalSince1970, forKey: dateKey); d.set(found, forKey: foundKey); d.set(0, forKey: freedKey)
     }
-    static func recordFreed(_ bytes: Int64) { UserDefaults.standard.set(bytes, forKey: freedKey) }
+    static func recordFreed(_ bytes: Int64) { store.set(bytes, forKey: freedKey) }
 }
 
 struct HomeView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage(LastScan.dateKey) private var lastDate: Double = 0
-    @AppStorage(LastScan.foundKey) private var lastFound: Double = 0
-    @AppStorage(LastScan.freedKey) private var lastFreed: Double = 0
+    @AppStorage(LastScan.dateKey, store: LastScan.store) private var lastDate: Double = 0
+    @AppStorage(LastScan.foundKey, store: LastScan.store) private var lastFound: Double = 0
+    @AppStorage(LastScan.freedKey, store: LastScan.store) private var lastFreed: Double = 0
     @Local private var glow = false
 
     private var fraction: Double { model.disk.total == 0 ? 0 : Double(model.disk.used) / Double(model.disk.total) }
