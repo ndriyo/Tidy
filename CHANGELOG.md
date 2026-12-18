@@ -6,10 +6,13 @@ All notable changes to Tidy are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-18
+
 ### Added
 - Release files carry a signed build provenance attestation; verify with
   `gh attestation verify Tidy-<version>.dmg --repo ndriyo/Tidy`.
 - OpenSSF Scorecard analysis of the repository, with a README badge.
+- SECURITY.md lists the private reporting link and fix and disclosure timelines.
 
 ### Changed
 - Workflows run with least-privilege token permissions; all GitHub Actions
@@ -53,7 +56,8 @@ First public pre-release.
 - Dry-run mode, a safety guard around every deletion, a menu-bar item,
   onboarding, light and dark mode, VoiceOver labels.
 
-[Unreleased]: https://github.com/ndriyo/Tidy/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/ndriyo/Tidy/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/ndriyo/Tidy/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/ndriyo/Tidy/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ndriyo/Tidy/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ndriyo/Tidy/releases/tag/v0.1.0
