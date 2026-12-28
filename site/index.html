@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidy, a free storage cleaner for Mac</title>
+<meta name="description" content="Tidy is a free Mac app that shows what is taking up space and removes only what you approve.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Tidy, a free storage cleaner for Mac">
+<meta property="og:description" content="See what is taking up space, then choose what goes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tidy.darundriyo.com/">
+<meta property="og:image" content="https://tidy.darundriyo.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tidy.darundriyo.com/">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900}
+:root{color-scheme:light;--ink:#1d1d1f;--soft:#66666b;--line:#d6d6db;--panel:#f5f5f7;--teal:#00757c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p,figure{margin:0}h1,h2{text-wrap:balance}a{color:var(--teal)}
+nav.top{position:sticky;top:0;z-index:3;background:#ffffffe0;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+nav.top div{max-width:1040px;height:56px;margin:auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.name{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:-.01em}.name img{width:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:99px;background:var(--teal);color:#fff;font:500 18px/1.2 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;min-height:50px;padding:12px 26px;text-decoration:none;cursor:pointer}
+.btn:hover{background:#00666c}
+.top .btn{min-height:44px;padding:0 18px;font-size:16px}
+:focus-visible{outline:3px solid #5cc4c4;outline-offset:3px;border-radius:8px}.btn:focus-visible{border-radius:99px}
+.phone{display:none}
+@media(pointer:coarse) and (hover:none){.mac{display:none}.phone{display:block}.top .phone{display:inline-flex}}
+.hero{text-align:center;padding:clamp(36px,5vw,64px) 20px 0}
+.icon{width:clamp(76px,8vw,104px);height:auto;margin-bottom:18px}
+.intro{transform:translateY(var(--y,0));opacity:var(--o,1)}
+.star{position:absolute;fill:#fff;transform:translateY(var(--y,0));pointer-events:none}
+.s1{width:15%;left:3%;top:9%;opacity:.22}.s2{width:6%;left:13%;top:58%;opacity:.5}.s3{width:22%;right:-5%;top:44%;opacity:.16}.s4{width:7.5%;right:7%;top:12%;opacity:.6}
+.s5{width:10%;left:6%;top:30%;opacity:.14}.s6{width:5%;right:10%;top:22%;opacity:.45}.s7{width:17%;right:-3%;top:58%;opacity:.12}
+.stage{overflow:clip;z-index:1;position:relative;margin:clamp(36px,4.5vw,60px) -20px 0;padding:clamp(36px,6vw,84px) 20px clamp(44px,7vw,96px);isolation:isolate}
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#3cd6d1,#00a9b5 52%,#007c98);clip-path:inset(0 calc((1 - var(--p,1))*7%) round calc((1 - var(--p,1))*44px))}
+h1{font-size:clamp(46px,8vw,92px);line-height:1.02;font-weight:700;letter-spacing:-.045em}
+.lead{margin:18px auto 28px;max-width:27em;font-size:clamp(20px,2.3vw,26px);line-height:1.35;color:var(--soft);letter-spacing:-.012em;text-wrap:balance}
+.small{margin-top:12px;font-size:14px;color:var(--soft)}
+.stage img{display:block;width:min(100%,900px);height:auto;margin:auto;filter:drop-shadow(0 26px 40px #00344066);transform:translateY(var(--y,0)) scale(calc(1 - (1 - var(--p,1))*var(--z,.12)))}
+.say{text-align:center;padding:clamp(88px,12vw,160px) 20px}.say .lead{margin-bottom:0}
+.pair{max-width:1160px;margin:auto;padding:0 20px clamp(80px,10vw,140px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.tile{border-radius:32px;overflow:hidden;padding:clamp(28px,3.6vw,48px) clamp(24px,3.4vw,44px) 0;display:flex;flex-direction:column;transform:translateY(calc((1 - var(--p,1))*var(--from,50px)))}
+.tile h2{font-size:clamp(30px,3.4vw,42px)}.tile p{margin-top:12px;font-size:19px;line-height:1.4;max-width:24em}
+.full{background:linear-gradient(#ffc078,#ff9640);color:#331700}.back{--from:90px;background:linear-gradient(#d3f7f2,#8fe3dc);color:#00363d}
+.tile img{display:block;height:auto;margin-top:auto}
+.full img{width:150%;max-width:none;border-radius:24px 0 0 0;margin-top:40px;transform:translateY(max(0px,var(--y,0px)));box-shadow:0 14px 34px #7a350033}
+.back img{width:100%;border-radius:16px;margin-block:auto;transform:translateY(var(--y,0));box-shadow:0 14px 34px #00535e33}.back{padding-bottom:0}
+/* Phones: the app picture fills the width, so depth comes from taller colour fields, longer travel and cards that stack. */
+@media(max-width:720px){
+.stage{--z:.24;padding-block:112px 150px}.stage .star{z-index:-1}
+.s1{width:30%;left:-5%;top:3%;opacity:.3}.s2{width:13%;left:9%;top:80%;opacity:.65}.s3{width:46%;right:-14%;top:66%;opacity:.24}.s4{width:15%;right:9%;top:8%;opacity:.75}
+.s5{width:28%;left:-6%;top:14%;opacity:.2}.s6{width:11%;right:2%;top:10%;opacity:.6}.s7{width:44%;right:-14%;top:34%;opacity:.16}
+.done{padding-top:104px}.done img{margin-top:72px}
+.tile{transform:none;box-shadow:0 -10px 34px #0000001f}.full{position:sticky;top:72px;transform:scale(calc(1 - var(--k,0)*.09));transform-origin:50% 0}.back{position:relative;min-height:330px;margin-top:40px}
+}
+@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr)}.tile{--from:40px;border-radius:26px}.back img{margin-block:auto;transform:translateY(clamp(-14px,var(--y,0px),60px))}}
+.done{position:relative;isolation:isolate;background:linear-gradient(#00606d,#00424c);color:#fff;text-align:center;padding:clamp(64px,9vw,112px) 20px 0;overflow:hidden}
+h2{font-size:clamp(36px,5.4vw,64px);line-height:1.06;font-weight:700;letter-spacing:-.038em}
+.done .star{z-index:-1}.done .lead{margin-bottom:0;color:#bfeeea}
+.done img{display:block;width:min(100%,820px);height:auto;margin:clamp(36px,5vw,64px) auto 0;filter:drop-shadow(0 20px 40px #00000059);transform:translateY(max(0px,var(--y,0px)))}
+.ask{max-width:760px;margin:auto;padding:clamp(72px,10vw,128px) 20px 56px}
+.ask h2{font-size:clamp(30px,4vw,44px);margin-bottom:28px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:70px;font-size:20px;font-weight:600;letter-spacing:-.015em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;height:10px;margin-right:4px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
+[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+details div{padding-bottom:26px;display:grid;gap:12px;color:var(--soft)}details b{color:var(--ink);font-weight:600}
+footer{max-width:760px;margin:auto;padding:0 20px 36px;font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px}
+footer nav{display:flex;gap:22px}footer a{display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Tidy"><div><span class="name"><img src="icon.png" alt="">Tidy</span><a class="btn mac" href="https://github.com/ndriyo/Tidy/releases/download/v0.1.3/Tidy-0.1.3.dmg">Download</a><button class="btn phone" type="button">Share link</button></div></nav>
+<main>
+<section class="hero">
+<div class="intro">
+<img class="icon" src="icon.png" width="256" height="256" alt="">
+<h1>Make room on your Mac.</h1>
+<p class="lead">Tidy finds what’s taking up space. You choose what goes.</p>
+<div class="mac"><a class="btn" id="download" href="https://github.com/ndriyo/Tidy/releases/download/v0.1.3/Tidy-0.1.3.dmg">Download for Mac</a><p class="small">Free. For macOS 14 or newer.</p></div>
+<div class="phone"><button class="btn" type="button">Share link</button><p class="small" role="status">Tidy only runs on a Mac. Send yourself the link, then download it there.</p><p class="small"><a href="https://github.com/ndriyo/Tidy/releases/download/v0.1.3/Tidy-0.1.3.dmg">Download the file here anyway</a></p></div>
+</div>
+<div class="stage" data-m><svg class="star s1" data-s=".35" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C55 33 67 45 100 50 67 55 55 67 50 100 45 67 33 55 0 50 33 45 45 33 50 0z"/></svg><svg class="star s3" data-s=".5" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C55 33 67 45 100 50 67 55 55 67 50 100 45 67 33 55 0 50 33 45 45 33 50 0z"/></svg><svg class="star s2" data-s="-.3" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C55 33 67 45 100 50 67 55 55 67 50 100 45 67 33 55 0 50 33 45 45 33 50 0z"/></svg><img data-s="-.1" src="home.webp" width="1520" height="1280" alt="Tidy’s first screen: a ring showing 37 GB free, and a Scan my Mac button. Sample numbers."><svg class="star s4" data-s="-.55" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C55 33 67 45 100 50 67 55 55 67 50 100 45 67 33 55 0 50 33 45 45 33 50 0z"/></svg></div>
+</section>
+<section class="say">
+<h2>Nothing goes until you say yes.</h2>
+<p class="lead">You see the whole list first, with a clear note on what moves to the Trash and what’s removed for good.</p>
+</section>
+<section class="pair">
+<div class="tile full" data-m><h2>Know how full it is.</h2><p>One look shows what’s used and what’s left.</p><img data-s=".16" src="ring.webp" width="1380" height="535" loading="lazy" alt="A ring in Tidy showing 37 GB free. Sample numbers."></div>
+<div class="tile back" data-m><h2>Put things back.</h2><p>Anything Tidy moves to the Trash can come back, until you empty it.</p><img data-s="-.14" src="trash.webp" width="1003" height="111" loading="lazy" alt="A note in Tidy: Moved to the Trash, 5.2 GB. You can put these back from the Trash in Finder."></div>
+</section>
+<section class="done" data-m><svg class="star s5" data-s=".3" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C55 33 67 45 100 50 67 55 55 67 50 100 45 67 33 55 0 50 33 45 45 33 50 0z"/></svg><svg class="star s6" data-s="-.35" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C55 33 67 45 100 50 67 55 55 67 50 100 45 67 33 55 0 50 33 45 45 33 50 0z"/></svg><svg class="star s7" data-s=".5" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C55 33 67 45 100 50 67 55 55 67 50 100 45 67 33 55 0 50 33 45 45 33 50 0z"/></svg>
+<h2>See what you got back.</h2>
+<p class="lead">Your free space before and after, and everything that was cleaned.</p>
+<img data-s=".2" src="done.webp" width="1520" height="862" loading="lazy" alt="Tidy’s last screen: 16.62 GB cleaned, with free space going from 37 GB to 53.62 GB. Sample numbers.">
+</section>
+<section class="ask"><h2>Good to know</h2>
+<details><summary>What does it remove?</summary><div><p><b>Ticked for you:</b> caches from apps like Chrome, Safari, Spotify, Slack and Discord, app logs, and leftovers from coding tools. Apps make these again when they need them.</p><p><b>Never ticked for you:</b> old installers in Downloads, files over 500 MB you haven’t changed in a month, iPhone and iPad backups, and what’s already in your Trash.</p><p>Each item says if it moves to the Trash or is removed for good. Things in the Trash can be put back, and keep using space until you empty it.</p></div></details>
+<details><summary>How do I install it?</summary><div><p>Open the file from your Downloads folder, drag Tidy onto the Applications folder, then open it from Applications.</p><p>The first time, your Mac says Tidy came from the internet and asks if you want to open it. Click Open. Apple has scanned Tidy for known malicious software. If your Mac says it can’t check the app or that it’s damaged, don’t open it. Download it again from this page.</p></div></details>
+<details><summary>What should I know first?</summary><div><p>It’s an early version, in English only, and there’s no undo button. It doesn’t update itself yet, so come back here for new versions.</p><p>Some apps open a little slower once after a clean, and caches grow back over time. Tidy may ask you to quit an app before it cleans that app’s cache.</p><p>Tidy works offline and sends nothing about your files anywhere.</p></div></details>
+</section>
+</main>
+<footer><span>Tidy <span id="version">0.1.3</span>, free and open source. Pictures show sample numbers.</span><nav aria-label="More"><a href="https://github.com/ndriyo/Tidy">See the code</a><a href="https://github.com/ndriyo/Tidy/issues">Report a problem</a></nav></footer>
+<script>
+{
+  // Phones can't run Tidy, so their button shares the page address. Where there is no share menu, it copies the address.
+  const url = 'https://tidy.darundriyo.com';
+  for (const b of document.querySelectorAll('button.btn')) b.addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Tidy for Mac', url }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; }
+    catch { document.querySelector('[role=status]').textContent = 'On your Mac, open a browser and type tidy.darundriyo.com'; return; }
+    setTimeout(() => { b.textContent = 'Share link'; }, 2500);
+  });
+}
+</script>
+<script>
+{
+  // Layers move at different speeds while scrolling (data-s: positive is slower, negative is faster). Without this script, or with reduced motion, everything is simply in place.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const clamp = n => Math.min(1, Math.max(0, n));
+    const parts = [...document.querySelectorAll('[data-m]')];
+    const intro = document.querySelector('.intro'), layers = [...document.querySelectorAll('[data-s]')];
+    const full = document.querySelector('.full'), back = document.querySelector('.back');
+    let waiting = false;
+    const place = () => {
+      waiting = false;
+      const h = innerHeight, phone = innerWidth <= 720, tops = parts.map(e => e.getBoundingClientRect().top);
+      const boxes = layers.map(e => { const b = e.parentElement.getBoundingClientRect(); return b.top + b.height / 2 - h / 2; });
+      const y = Math.max(0, scrollY);
+      intro.style.setProperty('--y', (y * (phone ? .72 : .45)).toFixed(1) + 'px');
+      intro.style.setProperty('--o', clamp(1 - y / (h * (phone ? .5 : .55))).toFixed(2));
+      const size = phone ? 1.5 : 1;
+      layers.forEach((e, i) => e.style.setProperty('--y', (-boxes[i] * e.dataset.s * size * (e.matches('.done img, .full img') ? -1 : 1)).toFixed(1) + 'px'));
+      if (phone) {
+        const f = full.getBoundingClientRect(), b = back.getBoundingClientRect();
+        full.style.setProperty('--k', clamp(1 - (b.top - 72) / f.height).toFixed(3));
+      }
+      parts.forEach((e, i) => e.style.setProperty('--p', clamp((h * 1.02 - tops[i]) / (h * .62)).toFixed(3)));
+    };
+    const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(place); } };
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); place();
+  }
+}
+</script>
+</body>
+</html>
